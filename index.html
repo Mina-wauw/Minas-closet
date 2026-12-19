@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mina's Closet — Digital Wardrobe OS v3.0</title>
+  <title>Mina's Closet — Digital Wardrobe OS v4.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -259,7 +260,7 @@
           <span class="w-3 h-3 rounded-full bg-[#F7D147] border border-white/30 shrink-0"></span>
           <span class="w-3 h-3 rounded-full bg-[#A8DFC6] border border-white/30 shrink-0"></span>
           <span class="font-mono-retro text-xs sm:text-sm tracking-wider ml-1 font-bold truncate">
-            MINA'S_CLOSET.EXE — v3.0
+            MINA'S_CLOSET.EXE — v4.0
           </span>
         </div>
 
@@ -267,6 +268,9 @@
           <span id="headerCount" class="font-mono-retro text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full hidden sm:inline">
             0 items
           </span>
+          <button id="cloudStatusBtn" onclick="openCloudModal()" class="font-mono-retro text-[11px] font-bold px-2.5 py-1 rounded-md border border-white/30 bg-amber-400/20 text-amber-200 hover:bg-amber-400/30 transition-colors flex items-center gap-1.5" title="Cloud Sync & Account Settings">
+            <span id="cloudStatusText">☁️ Local Only</span>
+          </button>
           <button id="themeToggleBtn" onclick="toggleTheme()" class="font-mono-retro text-[11px] font-bold px-2.5 py-1 rounded-md border border-white/30 bg-white/10 hover:bg-white/20 transition-colors flex items-center gap-1.5" title="Toggle Midnight Mode (Shortcut: M)">
             <span id="themeIcon">🌙</span>
             <span id="themeLabel">Midnight</span>
@@ -279,7 +283,7 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex flex-wrap items-center gap-2.5">
             <span>Mina's Closet</span>
             <span class="text-[10px] sm:text-[11px] font-mono-retro uppercase bg-accent-yellow border-2 border-[var(--border)] px-2 py-0.5 rounded-md">
-              DIGITAL WARDROBE OS // v3.0
+              DIGITAL WARDROBE OS // v4.0 — CLOUD SYNC EDITION
             </span>
           </h1>
           <p class="text-xs sm:text-sm text-muted mt-1">
@@ -547,6 +551,11 @@
               <input id="uploadTags" type="text" placeholder="e.g., vintage, oversized, gold hardware" class="retro-input w-full px-3 py-2 text-sm" />
             </div>
 
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none pt-1">
+              <input id="optimizePngCheckbox" type="checkbox" checked class="w-4 h-4 accent-[#18181B]" />
+              <span>Optimize PNG for faster sync (max 800px tall, preserves transparency)</span>
+            </label>
+
             <button onclick="saveUploadedItems()" class="retro-btn w-full py-3 text-sm bg-accent-yellow">
               Upload to Mina's Closet
             </button>
@@ -614,12 +623,15 @@
       <!-- Backup & Restore -->
       <div class="retro-box p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 class="font-extrabold text-base">Data Backup &amp; Restore</h3>
+          <h3 class="font-extrabold text-base">Data Backup &amp; Cloud Sync</h3>
           <p class="text-xs sm:text-sm text-muted mt-0.5">
-            Download a full JSON backup of Mina's Closet (items, prices, wear counts, and saved looks) or restore from a file.
+            Download a full JSON backup of Mina's Closet or manage your Supabase cloud sync settings.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="openCloudModal()" class="retro-btn-sm px-4 py-2.5 text-xs sm:text-sm bg-accent-yellow">
+            ☁️ Open Cloud Sync Settings
+          </button>
           <button onclick="exportBackupJson()" class="retro-btn-sm px-4 py-2.5 text-xs sm:text-sm bg-accent-mint">
             ↓ Export Closet JSON
           </button>
@@ -633,82 +645,194 @@
 
     <!-- Footer -->
     <footer class="text-center text-[11px] font-mono-retro text-muted py-3">
-      Mina's Closet — DIGITAL WARDROBE OS // v3.0 • Stored 100% offline in your browser
+      Mina's Closet — DIGITAL WARDROBE OS // v4.0 • Local-first with optional Supabase Cloud Sync
     </footer>
   </div>
 
   <!-- ===================================================================
-       MODAL: EDIT GARMENT METADATA
+       MODAL: CLOUD SYNC & ACCOUNT (SUPABASE)
        =================================================================== -->
-  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
-    <div class="retro-box w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+    <div class="retro-box w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="retro-header-bar px-4 py-3 flex items-center justify-between">
-        <span class="font-mono-retro text-xs sm:text-sm font-bold tracking-wider">EDIT_ITEM.EXE</span>
-        <button onclick="closeEditModal()" class="font-bold text-lg leading-none px-2 hover:opacity-70">✕</button>
+        <span class="font-mono-retro text-xs sm:text-sm font-bold tracking-wider">CLOUD_SYNC.EXE — SUPABASE</span>
+        <button onclick="closeCloudModal()" class="font-bold text-lg leading-none px-2 hover:opacity-70">✕</button>
       </div>
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5">
-        <input type="hidden" id="editItemId" />
-        <div class="flex items-center gap-4 pb-3 border-b border-[var(--border)]/30">
-          <div class="transparency-stage w-20 h-20 rounded-xl border-2 border-[var(--border)] flex items-center justify-center p-1.5 shrink-0">
-            <img id="editItemPreview" src="" alt="" class="max-w-full max-h-full object-contain" />
+
+      <!-- Modal Sub-Tabs -->
+      <div class="px-4 pt-3 pb-2 border-b-2 border-[var(--border)] flex flex-wrap gap-2 bg-surface-alt">
+        <button id="cloudTabAuthBtn" onclick="switchCloudTab('auth')" class="retro-btn-sm px-3 py-1.5 text-xs bg-accent-yellow">
+          1. Sign In / Status
+        </button>
+        <button id="cloudTabConfigBtn" onclick="switchCloudTab('config')" class="retro-btn-sm px-3 py-1.5 text-xs bg-surface-alt">
+          2. Connect Project
+        </button>
+        <button id="cloudTabSqlBtn" onclick="switchCloudTab('sql')" class="retro-btn-sm px-3 py-1.5 text-xs bg-surface-alt">
+          3. Setup SQL
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <!-- Inline feedback banner -->
+        <div id="cloudAlert" class="hidden retro-box-sm px-3.5 py-2.5 text-xs font-semibold"></div>
+
+        <!-- TAB 1: SIGN IN / STATUS -->
+        <div id="cloudPanelAuth" class="space-y-4">
+          <div id="cloudNotConfiguredState" class="hidden p-4 rounded-xl border-2 border-dashed border-[var(--border)] text-center space-y-2">
+            <p class="font-extrabold text-sm">No Supabase project connected yet</p>
+            <p class="text-xs text-muted">Everything works offline in your browser. To sync between your laptop and phone, paste your project credentials in <strong>Connect Project</strong>.</p>
+            <button onclick="switchCloudTab('config')" class="retro-btn-sm px-4 py-2 text-xs bg-accent-yellow mt-1">
+              Go to Connect Project →
+            </button>
           </div>
-          <div class="flex-1 min-w-0">
-            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Item Name</label>
-            <input id="editItemName" type="text" class="retro-input w-full px-3 py-1.5 text-sm font-semibold" />
+
+          <div id="cloudSignedOutState" class="hidden space-y-3">
+            <p class="text-xs text-muted">Sign in or create a private account to sync your clothes and transparent PNGs across devices.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Email</label>
+                <input id="authEmail" type="email" placeholder="mina@example.com" class="retro-input w-full px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Password</label>
+                <input id="authPassword" type="password" placeholder="At least 6 characters" class="retro-input w-full px-3 py-2 text-sm" onkeydown="if(event.key==='Enter') handleCloudSignIn()" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="handleCloudSignIn()" class="retro-btn-sm px-5 py-2.5 text-xs sm:text-sm bg-accent-yellow">
+                Sign In
+              </button>
+              <button onclick="handleCloudSignUp()" class="retro-btn-sm px-5 py-2.5 text-xs sm:text-sm bg-accent-mint">
+                Create Account
+              </button>
+            </div>
+          </div>
+
+          <div id="cloudSignedInState" class="hidden space-y-4">
+            <div class="p-3.5 rounded-xl border-2 border-[var(--border)] bg-surface-alt flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[10px] font-mono-retro uppercase text-muted font-bold">Signed in as</p>
+                <p id="cloudUserEmail" class="font-extrabold text-sm break-all"></p>
+              </div>
+              <div class="text-left sm:text-right">
+                <p class="text-[10px] font-mono-retro uppercase text-muted font-bold">Last synced</p>
+                <p id="cloudLastSynced" class="font-mono-retro text-xs font-bold">Never</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="syncAllWithCloud()" class="retro-btn-sm px-4 py-2.5 text-xs sm:text-sm bg-accent-yellow">
+                ↻ Sync Now (Pull &amp; Push)
+              </button>
+              <button onclick="uploadLocalItemsToCloud()" class="retro-btn-sm px-4 py-2.5 text-xs sm:text-sm bg-accent-sky">
+                ↑ Upload Local Items to Cloud
+              </button>
+              <button onclick="handleCloudSignOut()" class="retro-btn-sm px-4 py-2.5 text-xs sm:text-sm bg-surface-alt text-red-500">
+                Sign Out
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- TAB 2: CONNECT PROJECT -->
+        <div id="cloudPanelConfig" class="hidden space-y-3.5">
+          <div class="p-3 rounded-xl border-2 border-[var(--border)] bg-accent-sky text-xs font-semibold">
+            <strong>Good to know:</strong> Your Supabase <code>anon</code> key is safe to use in a public GitHub Pages site because Row Level Security (RLS) ensures only your signed-in account can read or edit your wardrobe.
+          </div>
+
           <div>
-            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Category</label>
-            <select id="editItemCategory" class="retro-input w-full px-3 py-1.5 text-sm font-semibold">
-              <option value="outerwear">Outerwear</option>
-              <option value="tops">Tops</option>
-              <option value="bottoms">Bottoms</option>
-              <option value="dresses">Dresses</option>
-              <option value="shoes">Shoes</option>
-              <option value="accessories">Accessories</option>
-            </select>
+            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Supabase Project URL</label>
+            <input id="sbUrlInput" type="url" placeholder="https://your-project-id.supabase.co" class="retro-input w-full px-3 py-2 text-sm font-mono-retro" />
           </div>
+
           <div>
-            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Material</label>
-            <select id="editItemMaterial" class="retro-input w-full px-3 py-1.5 text-sm font-semibold"></select>
+            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Supabase Anon (Public) Key</label>
+            <input id="sbKeyInput" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="retro-input w-full px-3 py-2 text-sm font-mono-retro" />
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="saveSupabaseConfig()" class="retro-btn-sm px-5 py-2.5 text-xs sm:text-sm bg-accent-yellow">
+              Save &amp; Connect
+            </button>
+            <button onclick="disconnectSupabaseConfig()" class="retro-btn-sm px-4 py-2.5 text-xs sm:text-sm bg-surface-alt text-red-500">
+              Disconnect / Reset
+            </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Colour</label>
-            <select id="editItemColour" class="retro-input w-full px-3 py-1.5 text-sm font-semibold"></select>
+        <!-- TAB 3: SETUP SQL -->
+        <div id="cloudPanelSql" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-muted">Run this once in your Supabase dashboard under <strong>SQL Editor → New Query</strong>.</p>
+            <button onclick="copySetupSql()" class="retro-btn-sm px-3 py-1.5 text-xs bg-accent-mint">
+              Copy SQL
+            </button>
           </div>
-          <div>
-            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Price (£)</label>
-            <input id="editItemPrice" type="number" min="0" step="0.01" placeholder="0.00" class="retro-input w-full px-3 py-1.5 text-sm" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Wear Count</label>
-            <input id="editItemWearCount" type="number" min="0" step="1" class="retro-input w-full px-3 py-1.5 text-sm" />
-          </div>
-        </div>
+          <pre id="setupSqlBlock" class="retro-input p-3 text-[11px] font-mono-retro overflow-x-auto leading-relaxed whitespace-pre">-- 1. Create garments table
+create table if not exists public.garments (
+  id text primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  category text not null,
+  name text not null,
+  colour text default 'Black',
+  material text default 'Cotton',
+  seasons jsonb default '["All-Season"]'::jsonb,
+  occasions jsonb default '["Casual"]'::jsonb,
+  tags jsonb default '[]'::jsonb,
+  price numeric,
+  wear_count integer default 0,
+  last_worn text,
+  image_path text,
+  is_demo boolean default false,
+  updated_at timestamptz default now()
+);
 
-        <div>
-          <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1.5">Seasons</label>
-          <div id="editSeasonChips" class="flex flex-wrap gap-1.5"></div>
-        </div>
+-- 2. Create looks table
+create table if not exists public.looks (
+  id text primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  name text not null,
+  mode text default 'separates',
+  show_outerwear boolean default true,
+  pieces jsonb default '{}'::jsonb,
+  created_at text,
+  updated_at timestamptz default now()
+);
 
-        <div>
-          <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1.5">Occasions</label>
-          <div id="editOccasionChips" class="flex flex-wrap gap-1.5"></div>
-        </div>
+-- 3. Enable Row Level Security (RLS)
+alter table public.garments enable row level security;
+alter table public.looks enable row level security;
 
-        <div>
-          <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Custom Tags (comma separated)</label>
-          <input id="editItemTags" type="text" class="retro-input w-full px-3 py-1.5 text-sm" />
-        </div>
+create policy "Users manage own garments"
+  on public.garments for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
 
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button onclick="closeEditModal()" class="retro-btn-sm px-4 py-2 text-xs bg-surface-alt">Cancel</button>
-          <button onclick="commitEditItem()" class="retro-btn-sm px-5 py-2 text-xs bg-accent-yellow">Save Changes</button>
+create policy "Users manage own looks"
+  on public.looks for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- 4. Create private 'wardrobe' storage bucket & policies
+insert into storage.buckets (id, name, public)
+values ('wardrobe', 'wardrobe', false)
+on conflict (id) do nothing;
+
+create policy "Users read own wardrobe images"
+  on storage.objects for select
+  using (bucket_id = 'wardrobe' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Users upload own wardrobe images"
+  on storage.objects for insert
+  with check (bucket_id = 'wardrobe' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Users update own wardrobe images"
+  on storage.objects for update
+  using (bucket_id = 'wardrobe' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Users delete own wardrobe images"
+  on storage.objects for delete
+  using (bucket_id = 'wardrobe' and (storage.foldername(name))[1] = auth.uid()::text);</pre>
         </div>
       </div>
     </div>
@@ -741,45 +865,499 @@
        APPLICATION JAVASCRIPT
        =================================================================== -->
   <script>
+    // Optional: Paste your Supabase credentials here before uploading to GitHub Pages
+    // so you don't have to type them in on every device. Leave blank to configure in the UI.
+    const DEFAULT_SUPABASE_URL = "";
+    const DEFAULT_SUPABASE_ANON_KEY = "";
+
     const STORAGE_KEY_ITEMS = 'minas_closet_items_v3';
     const STORAGE_KEY_SAVED = 'minas_closet_saved_v3';
     const STORAGE_KEY_THEME = 'minas_closet_theme_v3';
+    const STORAGE_KEY_SB_URL = 'minas_closet_sb_url';
+    const STORAGE_KEY_SB_KEY = 'minas_closet_sb_key';
+    const STORAGE_KEY_LAST_SYNC = 'minas_closet_last_sync';
 
-    const ALL_SEASONS   = ['Spring', 'Summer', 'Autumn', 'Winter', 'All-Season'];
-    const ALL_MATERIALS = ['Cotton', 'Wool', 'Denim', 'Leather', 'Knit', 'Silk/Satin', 'Linen', 'Synthetic', 'Suede', 'Other'];
-    const ALL_OCCASIONS = ['Casual', 'Uni/Work', 'Going Out', 'Formal', 'Lounge', 'Travel', 'Gym'];
+    // Supabase runtime client state
+    let sbClient = null;
+    let sbUser = null;
+    let cloudStatus = 'local'; // 'local' | 'auth' | 'syncing' | 'synced'
+    const signedUrlCache = new Map(); // image_path -> { url, expiresAt }
+    async function initApp() {
+      populateSelects();
+      applyTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'day', false);
 
-    const COLOUR_PALETTE = [
-      { name: 'Black',         hex: '#18181B' },
-      { name: 'Charcoal',      hex: '#3F3F46' },
-      { name: 'Grey',          hex: '#9CA3AF' },
-      { name: 'White/Cream',   hex: '#F5F0E6' },
-      { name: 'Navy',          hex: '#1E3A5F' },
-      { name: 'Blue',          hex: '#5B8EC9' },
-      { name: 'Plum/Burgundy', hex: '#6D2E46' },
-      { name: 'Forest Green',  hex: '#2D5A43' },
-      { name: 'Silver',        hex: '#C4CAD4' },
-      { name: 'Brown',         hex: '#6B4423' },
-      { name: 'Camel',         hex: '#C69C6D' },
-      { name: 'Red',           hex: '#DC2626' },
-      { name: 'Pink',          hex: '#F4A6B8' },
-      { name: 'Purple',        hex: '#8B5CF6' },
-      { name: 'Yellow',        hex: '#F7D147' },
-      { name: 'Multi',         hex: 'linear-gradient(135deg,#F4A6B8,#F7D147,#7CA7D9,#7EB8A8)' }
-    ];
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_ITEMS);
+        state.items = stored ? JSON.parse(stored).map(normalizeItem) : [...DEMO_ITEMS];
+      } catch (e) {
+        state.items = [...DEMO_ITEMS];
+      }
 
-    const CATEGORY_META = {
-      outerwear:   { label: 'Outerwear',   accentVar: 'var(--accent-sky)' },
-      tops:        { label: 'Tops',        accentVar: 'var(--accent-pink)' },
-      bottoms:     { label: 'Bottoms',     accentVar: 'var(--accent-yellow)' },
-      dresses:     { label: 'Dresses',     accentVar: 'var(--accent-lavender)' },
-      shoes:       { label: 'Shoes',       accentVar: 'var(--accent-mint)' },
-      accessories: { label: 'Accessories', accentVar: 'var(--accent-peach)' }
-    };
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SAVED);
+        state.savedLooks = saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        state.savedLooks = [];
+      }
 
-    function getColourHex(name) {
-      const found = COLOUR_PALETTE.find(c => c.name === name);
-      return found ? found.hex : '#9CA3AF';
+      renderUploadColourSwatches();
+      renderUploadChips();
+      setupDragAndDrop();
+      setupKeyboardShortcuts();
+      renderAll();
+
+      // Initialize Supabase Cloud Sync if configured
+      await initSupabase();
+    }
+
+    function normalizeItem(item) {
+      return {
+        ...item,
+        colour: item.colour || 'Black',
+        seasons: Array.isArray(item.seasons) && item.seasons.length ? item.seasons : ['All-Season'],
+        material: item.material || 'Cotton',
+        occasions: Array.isArray(item.occasions) && item.occasions.length ? item.occasions : ['Casual'],
+        price: typeof item.price === 'number' && !isNaN(item.price) ? item.price : null,
+        wearCount: typeof item.wearCount === 'number' && !isNaN(item.wearCount) ? item.wearCount : 0,
+        lastWorn: item.lastWorn || null,
+        imagePath: item.imagePath || null,
+        tags: Array.isArray(item.tags) ? item.tags : []
+      };
+    }
+
+    // =====================================================================
+    // SUPABASE CLOUD SYNC HELPERS
+    // =====================================================================
+    function getSupabaseCredentials() {
+      const url = (DEFAULT_SUPABASE_URL || localStorage.getItem(STORAGE_KEY_SB_URL) || '').trim();
+      const key = (DEFAULT_SUPABASE_ANON_KEY || localStorage.getItem(STORAGE_KEY_SB_KEY) || '').trim();
+      return { url, key };
+    }
+
+    function setCloudStatus(status, labelOverride = null) {
+      cloudStatus = status;
+      const btn = document.getElementById('cloudStatusBtn');
+      const textEl = document.getElementById('cloudStatusText');
+      if (!btn || !textEl) return;
+
+      const styles = {
+        local:   { text: '☁️ Local Only',  cls: 'bg-amber-400/20 text-amber-200 border-amber-300/40' },
+        auth:    { text: '⚠️ Auth Needed', cls: 'bg-rose-400/25 text-rose-100 border-rose-300/50' },
+        syncing: { text: '☁️ Syncing...',  cls: 'bg-sky-400/25 text-sky-100 border-sky-300/50' },
+        synced:  { text: '☁️ Synced',      cls: 'bg-emerald-400/25 text-emerald-100 border-emerald-300/50' }
+      };
+      const cfg = styles[status] || styles.local;
+      textEl.textContent = labelOverride || cfg.text;
+      btn.className = `font-mono-retro text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors flex items-center gap-1.5 hover:brightness-110 ${cfg.cls}`;
+    }
+
+    async function initSupabase() {
+      const { url, key } = getSupabaseCredentials();
+      if (!url || !key || !window.supabase) {
+        sbClient = null;
+        sbUser = null;
+        setCloudStatus('local');
+        updateCloudModalUI();
+        return;
+      }
+
+      try {
+        sbClient = window.supabase.createClient(url, key);
+        const { data } = await sbClient.auth.getSession();
+        sbUser = data?.session?.user || null;
+
+        sbClient.auth.onAuthStateChange((_event, session) => {
+          sbUser = session?.user || null;
+          if (!sbUser) setCloudStatus(sbClient ? 'auth' : 'local');
+          updateCloudModalUI();
+        });
+
+        if (sbUser) {
+          await syncAllWithCloud(true);
+        } else {
+          setCloudStatus('auth');
+        }
+      } catch (e) {
+        console.error('Supabase init error:', e);
+        setCloudStatus('local');
+      }
+      updateCloudModalUI();
+    }
+
+    function openCloudModal() {
+      const { url, key } = getSupabaseCredentials();
+      document.getElementById('sbUrlInput').value = url;
+      document.getElementById('sbKeyInput').value = key;
+      clearCloudAlert();
+      updateCloudModalUI();
+      document.getElementById('cloudModal').classList.remove('hidden');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.add('hidden');
+    }
+
+    function switchCloudTab(tab) {
+      ['auth', 'config', 'sql'].forEach(t => {
+        document.getElementById(`cloudPanel${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`cloudTab${t.charAt(0).toUpperCase() + t.slice(1)}Btn`).className =
+          `retro-btn-sm px-3 py-1.5 text-xs ${t === tab ? 'bg-accent-yellow' : 'bg-surface-alt'}`;
+      });
+    }
+
+    function showCloudAlert(msg, type = 'info') {
+      const el = document.getElementById('cloudAlert');
+      el.textContent = msg;
+      el.className = `retro-box-sm px-3.5 py-2.5 text-xs font-semibold ${
+        type === 'error' ? 'bg-red-500/20 text-red-200 border-red-400' :
+        type === 'success' ? 'bg-accent-mint' : 'bg-accent-sky'
+      }`;
+      el.classList.remove('hidden');
+    }
+
+    function clearCloudAlert() {
+      document.getElementById('cloudAlert').classList.add('hidden');
+    }
+
+    function updateCloudModalUI() {
+      const notCfg = document.getElementById('cloudNotConfiguredState');
+      const signedOut = document.getElementById('cloudSignedOutState');
+      const signedIn = document.getElementById('cloudSignedInState');
+      if (!notCfg || !signedOut || !signedIn) return;
+
+      notCfg.classList.add('hidden');
+      signedOut.classList.add('hidden');
+      signedIn.classList.add('hidden');
+
+      if (!sbClient) {
+        notCfg.classList.remove('hidden');
+      } else if (!sbUser) {
+        signedOut.classList.remove('hidden');
+      } else {
+        signedIn.classList.remove('hidden');
+        document.getElementById('cloudUserEmail').textContent = sbUser.email || 'Signed in';
+        document.getElementById('cloudLastSynced').textContent = localStorage.getItem(STORAGE_KEY_LAST_SYNC) || 'Just now';
+      }
+    }
+
+    async function saveSupabaseConfig() {
+      const url = document.getElementById('sbUrlInput').value.trim();
+      const key = document.getElementById('sbKeyInput').value.trim();
+      if (!url || !key) {
+        showCloudAlert('Please enter both your Supabase Project URL and Anon Key.', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_SB_URL, url);
+      localStorage.setItem(STORAGE_KEY_SB_KEY, key);
+      await initSupabase();
+      showCloudAlert('Project connected! Now sign in or create your account.', 'success');
+      switchCloudTab('auth');
+    }
+
+    async function disconnectSupabaseConfig() {
+      if (sbClient && sbUser) {
+        try { await sbClient.auth.signOut(); } catch (e) {}
+      }
+      localStorage.removeItem(STORAGE_KEY_SB_URL);
+      localStorage.removeItem(STORAGE_KEY_SB_KEY);
+      sbClient = null;
+      sbUser = null;
+      setCloudStatus('local');
+      document.getElementById('sbUrlInput').value = '';
+      document.getElementById('sbKeyInput').value = '';
+      updateCloudModalUI();
+      showCloudAlert('Disconnected from Supabase. Using local storage only.', 'info');
+    }
+
+    async function handleCloudSignIn() {
+      if (!sbClient) return;
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!email || !password) {
+        showCloudAlert('Enter both your email and password.', 'error');
+        return;
+      }
+      setCloudStatus('syncing');
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        setCloudStatus('auth');
+        showCloudAlert(error.message, 'error');
+        return;
+      }
+      sbUser = data.user;
+      showCloudAlert('Signed in! Syncing your wardrobe...', 'success');
+      await syncAllWithCloud();
+      updateCloudModalUI();
+    }
+
+    async function handleCloudSignUp() {
+      if (!sbClient) return;
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!email || password.length < 6) {
+        showCloudAlert('Enter a valid email and a password of at least 6 characters.', 'error');
+        return;
+      }
+      const { data, error } = await sbClient.auth.signUp({ email, password });
+      if (error) {
+        showCloudAlert(error.message, 'error');
+        return;
+      }
+      if (data.session) {
+        sbUser = data.user;
+        showCloudAlert('Account created & signed in!', 'success');
+        await syncAllWithCloud();
+      } else {
+        showCloudAlert('Account created! Check your email to confirm before signing in.', 'success');
+      }
+      updateCloudModalUI();
+    }
+
+    async function handleCloudSignOut() {
+      if (!sbClient) return;
+      await sbClient.auth.signOut();
+      sbUser = null;
+      setCloudStatus('auth');
+      updateCloudModalUI();
+      showCloudAlert('Signed out. Your closet stays available offline.', 'info');
+    }
+
+    function copySetupSql() {
+      const sql = document.getElementById('setupSqlBlock').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = sql;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showCloudAlert('SQL copied to clipboard! Paste it into Supabase SQL Editor.', 'success');
+      showToast('Setup SQL copied!');
+    }
+
+    // Optimize PNG on an offscreen canvas (preserves full transparency)
+    function optimizeImageFileToDataUrl(file, maxHeight = 800, shouldOptimize = true) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = e => {
+          if (!shouldOptimize) return resolve(e.target.result);
+          const img = new Image();
+          img.onerror = () => resolve(e.target.result);
+          img.onload = () => {
+            if (img.height <= maxHeight) {
+              return resolve(e.target.result);
+            }
+            const scale = maxHeight / img.height;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = maxHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/png'));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function dataUrlToBlob(dataUrl) {
+      const res = await fetch(dataUrl);
+      return await res.blob();
+    }
+
+    async function getSignedUrlForPath(imagePath) {
+      if (!sbClient || !imagePath) return null;
+      const cached = signedUrlCache.get(imagePath);
+      if (cached && cached.expiresAt > Date.now() + 60000) return cached.url;
+      const { data, error } = await sbClient.storage.from('wardrobe').createSignedUrl(imagePath, 3600);
+      if (error || !data?.signedUrl) return null;
+      signedUrlCache.set(imagePath, { url: data.signedUrl, expiresAt: Date.now() + 3500 * 1000 });
+      return data.signedUrl;
+    }
+
+    async function pushGarmentToCloud(item) {
+      if (!sbClient || !sbUser) return;
+      try {
+        let imagePath = item.imagePath;
+        if (item.src && item.src.startsWith('data:')) {
+          const blob = await dataUrlToBlob(item.src);
+          const targetPath = `${sbUser.id}/${item.id}.png`;
+          const { error: upErr } = await sbClient.storage.from('wardrobe').upload(targetPath, blob, {
+            upsert: true,
+            contentType: blob.type || 'image/png'
+          });
+          if (!upErr) {
+            imagePath = targetPath;
+            item.imagePath = targetPath;
+          }
+        }
+
+        const { error } = await sbClient.from('garments').upsert({
+          id: item.id,
+          user_id: sbUser.id,
+          category: item.category,
+          name: item.name,
+          colour: item.colour,
+          material: item.material,
+          seasons: item.seasons,
+          occasions: item.occasions,
+          tags: item.tags,
+          price: item.price,
+          wear_count: item.wearCount || 0,
+          last_worn: item.lastWorn || null,
+          image_path: imagePath,
+          is_demo: !!item.isDemo,
+          updated_at: new Date().toISOString()
+        });
+        if (error) throw error;
+        markSyncedNow();
+      } catch (e) {
+        console.error('Cloud garment push failed:', e);
+        showToast('Saved locally (cloud sync retry needed).');
+      }
+    }
+
+    async function deleteGarmentFromCloud(id, imagePath) {
+      if (!sbClient || !sbUser) return;
+      try {
+        await sbClient.from('garments').delete().eq('id', id).eq('user_id', sbUser.id);
+        if (imagePath) await sbClient.storage.from('wardrobe').remove([imagePath]);
+        markSyncedNow();
+      } catch (e) {
+        console.error('Cloud garment delete failed:', e);
+      }
+    }
+
+    async function pushLookToCloud(look) {
+      if (!sbClient || !sbUser) return;
+      try {
+        const { error } = await sbClient.from('looks').upsert({
+          id: look.id,
+          user_id: sbUser.id,
+          name: look.name,
+          mode: look.mode,
+          show_outerwear: look.showOuterwear,
+          pieces: look.pieces,
+          created_at: look.createdAt,
+          updated_at: new Date().toISOString()
+        });
+        if (error) throw error;
+        markSyncedNow();
+      } catch (e) {
+        console.error('Cloud look push failed:', e);
+      }
+    }
+
+    async function deleteLookFromCloud(lookId) {
+      if (!sbClient || !sbUser) return;
+      try {
+        await sbClient.from('looks').delete().eq('id', lookId).eq('user_id', sbUser.id);
+        markSyncedNow();
+      } catch (e) {
+        console.error('Cloud look delete failed:', e);
+      }
+    }
+
+    function markSyncedNow() {
+      const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      localStorage.setItem(STORAGE_KEY_LAST_SYNC, `Today at ${stamp}`);
+      setCloudStatus('synced');
+      updateCloudModalUI();
+    }
+
+    async function syncAllWithCloud(silent = false) {
+      if (!sbClient || !sbUser) return;
+      setCloudStatus('syncing');
+      try {
+        // Pull garments
+        const { data: remoteGarments, error: gErr } = await sbClient
+          .from('garments')
+          .select('*')
+          .eq('user_id', sbUser.id);
+        if (gErr) throw gErr;
+
+        const resolvedGarments = await Promise.all((remoteGarments || []).map(async row => {
+          const signedUrl = await getSignedUrlForPath(row.image_path);
+          return normalizeItem({
+            id: row.id,
+            category: row.category,
+            name: row.name,
+            colour: row.colour,
+            material: row.material,
+            seasons: row.seasons,
+            occasions: row.occasions,
+            tags: row.tags,
+            price: row.price !== null ? Number(row.price) : null,
+            wearCount: row.wear_count || 0,
+            lastWorn: row.last_worn,
+            imagePath: row.image_path,
+            isDemo: !!row.is_demo,
+            src: signedUrl || ''
+          });
+        }));
+
+        // Keep local demo items so they don't disappear until explicitly cleared
+        const localDemos = state.items.filter(i => i.isDemo);
+        const remoteIds = new Set(resolvedGarments.map(i => i.id));
+        const localCustomUnsynced = state.items.filter(i => !i.isDemo && !remoteIds.has(i.id));
+
+        if (resolvedGarments.length > 0 || localCustomUnsynced.length === 0) {
+          state.items = [...resolvedGarments, ...localCustomUnsynced, ...localDemos];
+          persistItems();
+        }
+
+        // Pull looks
+        const { data: remoteLooks, error: lErr } = await sbClient
+          .from('looks')
+          .select('*')
+          .eq('user_id', sbUser.id);
+        if (!lErr && Array.isArray(remoteLooks)) {
+          state.savedLooks = remoteLooks.map(l => ({
+            id: l.id,
+            name: l.name,
+            mode: l.mode || 'separates',
+            showOuterwear: l.show_outerwear !== false,
+            pieces: l.pieces || {},
+            createdAt: l.created_at || ''
+          }));
+          persistSavedLooks();
+        }
+
+        markSyncedNow();
+        renderAll();
+        if (!silent) showToast('Closet synced with Supabase!');
+      } catch (e) {
+        console.error('Sync failed:', e);
+        setCloudStatus('auth');
+        if (!silent) showToast('Sync failed — check SQL setup & connection.');
+      }
+    }
+
+    async function uploadLocalItemsToCloud() {
+      if (!sbClient || !sbUser) {
+        showCloudAlert('Please sign in first.', 'error');
+        return;
+      }
+      const toUpload = state.items.filter(i => !i.isDemo);
+      if (toUpload.length === 0) {
+        showCloudAlert('No custom local items to upload (demo items stay local).', 'info');
+        return;
+      }
+      setCloudStatus('syncing');
+      for (const item of toUpload) {
+        await pushGarmentToCloud(item);
+      }
+      for (const look of state.savedLooks) {
+        await pushLookToCloud(look);
+      }
+      persistItems();
+      markSyncedNow();
+      showCloudAlert(`Uploaded ${toUpload.length} custom item(s) to the cloud!`, 'success');
+      showToast(`Uploaded ${toUpload.length} items!`);
     }
 
     function swatchStyle(name) {
@@ -1390,7 +1968,7 @@
     function logWornToday() {
       const today = new Date().toISOString().slice(0, 10);
       const visibleCats = getVisibleCategories();
-      let logged = 0;
+      const updatedItems = [];
       visibleCats.forEach(cat => {
         const list = getFilteredItems(cat);
         const current = list.find(i => i.id === state.activeIds[cat]) || list[0];
@@ -1399,14 +1977,17 @@
           if (target) {
             target.wearCount = (target.wearCount || 0) + 1;
             target.lastWorn = today;
-            logged++;
+            updatedItems.push(target);
           }
         }
       });
-      if (logged > 0) {
+      if (updatedItems.length > 0) {
         persistItems();
+        if (sbClient && sbUser) {
+          updatedItems.filter(i => !i.isDemo).forEach(pushGarmentToCloud);
+        }
         renderAll();
-        showToast(`Logged ${logged} piece${logged === 1 ? '' : 's'} as Worn Today!`);
+        showToast(`Logged ${updatedItems.length} piece${updatedItems.length === 1 ? '' : 's'} as Worn Today!`);
       } else {
         showToast('No visible pieces to log.');
       }
@@ -1440,17 +2021,17 @@
       if (count === 0) {
         closeSaveLookModal();
         showToast('No visible items to save!');
-        return;
-      }
-      state.savedLooks.unshift({
+      const newLook = {
         id: 'look-' + Date.now(),
         name: lookName || `Mina's Look #${state.savedLooks.length + 1}`,
         createdAt: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
         mode: state.outfitMode,
         showOuterwear: state.showOuterwear,
         pieces
-      });
+      };
+      state.savedLooks.unshift(newLook);
       persistSavedLooks();
+      if (sbClient && sbUser) pushLookToCloud(newLook);
       closeSaveLookModal();
       renderAll();
       showToast('Outfit saved to lookbook!');
@@ -1503,6 +2084,7 @@
     function deleteSavedLook(lookId) {
       state.savedLooks = state.savedLooks.filter(l => l.id !== lookId);
       persistSavedLooks();
+      if (sbClient && sbUser) deleteLookFromCloud(lookId);
       renderAll();
       showToast('Look removed.');
     }
@@ -1533,52 +2115,52 @@
           <p class="text-2xl font-extrabold mt-1">${k.value}</p>
         </div>
       `).join('');
+    async function saveUploadedItems() {
+      if (state.pendingFiles.length === 0) {
+        showToast('Drop or select at least one image first!');
+        return;
+      }
+      const category = document.getElementById('uploadCategory').value;
+      const material = document.getElementById('uploadMaterial').value;
+      const colour = state.uploadColour || 'Black';
+      const customName = document.getElementById('uploadName').value.trim();
+      const rawPrice = parseFloat(document.getElementById('uploadPrice').value);
+      const price = !isNaN(rawPrice) && rawPrice >= 0 ? rawPrice : null;
+      const tags = document.getElementById('uploadTags').value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+      const seasons = state.uploadSeasons.length ? [...state.uploadSeasons] : ['All-Season'];
+      const occasions = state.uploadOccasions.length ? [...state.uploadOccasions] : ['Casual'];
+      const shouldOptimize = document.getElementById('optimizePngCheckbox')?.checked !== false;
 
-      // Category Bar Chart
-      const maxCat = Math.max(1, ...Object.keys(CATEGORY_META).map(cat => state.items.filter(i => i.category === cat).length));
-      document.getElementById('categoryChart').innerHTML = Object.entries(CATEGORY_META).map(([cat, meta]) => {
-        const count = state.items.filter(i => i.category === cat).length;
-        const pct = (count / maxCat) * 100;
-        return `
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs font-bold">
-              <span>${meta.label}</span>
-              <span class="font-mono-retro">${count}</span>
-            </div>
-            <div class="h-4 w-full rounded-md border-2 border-[var(--border)] bg-surface-alt overflow-hidden">
-              <div class="h-full transition-all duration-300" style="width:${pct}%; background-color:${meta.accentVar};"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const total = state.pendingFiles.length;
+      if (sbClient && sbUser) setCloudStatus('syncing');
 
-      // Colour Bar Chart
-      const colourCounts = {};
-      state.items.forEach(i => { colourCounts[i.colour] = (colourCounts[i.colour] || 0) + 1; });
-      const sortedColours = Object.entries(colourCounts).sort((a, b) => b[1] - a[1]);
-      const maxCol = sortedColours.length ? sortedColours[0][1] : 1;
-      document.getElementById('colourChart').innerHTML = sortedColours.length ? sortedColours.map(([name, count]) => {
-        const pct = (count / maxCol) * 100;
-        return `
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs font-bold">
-              <span class="inline-flex items-center gap-1.5"><span class="swatch-dot" style="${swatchStyle(name)}"></span>${escapeHtml(name)}</span>
-              <span class="font-mono-retro">${count}</span>
-            </div>
-            <div class="h-4 w-full rounded-md border-2 border-[var(--border)] bg-surface-alt overflow-hidden">
-              <div class="h-full transition-all duration-300" style="width:${pct}%; ${swatchStyle(name)};"></div>
-            </div>
-          </div>
-        `;
-      }).join('') : `<p class="text-xs text-muted">No items yet.</p>`;
+      for (let idx = 0; idx < total; idx++) {
+        const file = state.pendingFiles[idx];
+        const dataUrl = await optimizeImageFileToDataUrl(file, 800, shouldOptimize);
+        const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
+        const item = {
+          id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          category, colour, material, seasons, occasions, price, wearCount: 0, lastWorn: null, tags, isDemo: false, imagePath: null,
+          name: customName ? (total > 1 ? `${customName} ${idx + 1}` : customName) : cleanName,
+          src: dataUrl
+        };
+        state.items.unshift(item);
+        state.activeIds[category] = item.id;
+        if (sbClient && sbUser) {
+          await pushGarmentToCloud(item);
+        }
+      }
 
-      // Most Worn
-      const mostWorn = [...state.items].sort((a, b) => b.wearCount - a.wearCount).slice(0, 5);
-      document.getElementById('mostWornList').innerHTML = mostWorn.length ? mostWorn.map(renderStatItemRow).join('') : `<p class="text-xs text-muted">No wear data yet.</p>`;
-
-      // Underused / Unworn
-      const underused = [...state.items].sort((a, b) => a.wearCount - b.wearCount).slice(0, 5);
-      document.getElementById('underusedList').innerHTML = underused.length ? underused.map(renderStatItemRow).join('') : `<p class="text-xs text-muted">No items yet.</p>`;
+      persistItems();
+      state.pendingFiles = [];
+      document.getElementById('fileInput').value = '';
+      document.getElementById('uploadName').value = '';
+      document.getElementById('uploadPrice').value = '';
+      document.getElementById('uploadTags').value = '';
+      document.getElementById('selectedFilesBadge').classList.add('hidden');
+      document.getElementById('uploadPreviewGrid').classList.add('hidden');
+      renderAll();
+      showToast(`Added ${total} item${total === 1 ? '' : 's'} to ${CATEGORY_META[category].label}!`);
     }
 
     function renderStatItemRow(item) {
@@ -1628,201 +2210,19 @@
           state.items = parsed.items.map(normalizeItem);
           state.savedLooks = Array.isArray(parsed.savedLooks) ? parsed.savedLooks : [];
           persistItems();
-          persistSavedLooks();
-          renderAll();
-          showToast(`Restored ${state.items.length} items!`);
-        } catch (err) {
-          showToast('Could not read backup JSON.');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    // =====================================================================
-    // UPLOAD & MULTI-SELECT CHIPS
-    // =====================================================================
-    function renderUploadColourSwatches() {
-      document.getElementById('uploadColourSelect').value = state.uploadColour;
-      document.getElementById('uploadColourSwatches').innerHTML = COLOUR_PALETTE.map(c =>
-        `<button type="button" onclick="selectUploadColour('${c.name}')" class="swatch-btn ${state.uploadColour === c.name ? 'active' : ''}">
-          <span class="swatch-dot" style="${swatchStyle(c.name)}"></span>${c.name}
-        </button>`
-      ).join('');
-    }
-
-    function selectUploadColour(name) {
-      state.uploadColour = name;
-      renderUploadColourSwatches();
-    }
-
-    function syncUploadColourFromSelect() {
-      state.uploadColour = document.getElementById('uploadColourSelect').value;
-      renderUploadColourSwatches();
-    }
-
-    function renderUploadChips() {
-      document.getElementById('uploadSeasonChips').innerHTML = ALL_SEASONS.map(s =>
-        `<button type="button" onclick="toggleChip('uploadSeasons','${s}')" class="chip-btn ${state.uploadSeasons.includes(s) ? 'active' : ''}">${s}</button>`
-      ).join('');
-      document.getElementById('uploadOccasionChips').innerHTML = ALL_OCCASIONS.map(o =>
-        `<button type="button" onclick="toggleChip('uploadOccasions','${o}')" class="chip-btn ${state.uploadOccasions.includes(o) ? 'active' : ''}">${o}</button>`
-      ).join('');
-    }
-
-    function renderEditChips() {
-      document.getElementById('editSeasonChips').innerHTML = ALL_SEASONS.map(s =>
-        `<button type="button" onclick="toggleChip('editSeasons','${s}')" class="chip-btn ${state.editSeasons.includes(s) ? 'active' : ''}">${s}</button>`
-      ).join('');
-      document.getElementById('editOccasionChips').innerHTML = ALL_OCCASIONS.map(o =>
-        `<button type="button" onclick="toggleChip('editOccasions','${o}')" class="chip-btn ${state.editOccasions.includes(o) ? 'active' : ''}">${o}</button>`
-      ).join('');
-    }
-
-    function toggleChip(targetArr, value) {
-      const idx = state[targetArr].indexOf(value);
-      if (idx >= 0) state[targetArr].splice(idx, 1);
-      else state[targetArr].push(value);
-      if (targetArr.startsWith('upload')) renderUploadChips();
-      else renderEditChips();
-    }
-
-    function setupDragAndDrop() {
-      const dz = document.getElementById('dropZone');
-      ['dragenter', 'dragover'].forEach(evt => dz.addEventListener(evt, e => {
-        e.preventDefault(); e.stopPropagation(); dz.classList.add('drop-zone-active');
-      }));
-      ['dragleave', 'drop'].forEach(evt => dz.addEventListener(evt, e => {
-        e.preventDefault(); e.stopPropagation(); dz.classList.remove('drop-zone-active');
-      }));
-      dz.addEventListener('drop', e => {
-        const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
-        if (files.length) setPendingFiles(files);
-      });
-    }
-
-    function handleFileSelect(event) {
-      const files = Array.from(event.target.files).filter(f => f.type.startsWith('image/'));
-      if (files.length) setPendingFiles(files);
-    }
-
-    function setPendingFiles(files) {
-      state.pendingFiles = files;
-      const badge = document.getElementById('selectedFilesBadge');
-      badge.textContent = `${files.length} file${files.length === 1 ? '' : 's'} ready`;
-      badge.classList.remove('hidden');
-
-      const previewGrid = document.getElementById('uploadPreviewGrid');
-      previewGrid.classList.remove('hidden');
-      previewGrid.innerHTML = '';
-      files.slice(0, 8).forEach(file => {
-        const r = new FileReader();
-        r.onload = e => {
-          const box = document.createElement('div');
-          box.className = 'transparency-stage h-20 rounded-lg border-2 border-[var(--border)] flex items-center justify-center p-1';
-          box.innerHTML = `<img src="${e.target.result}" class="max-w-full max-h-full object-contain" />`;
-          previewGrid.appendChild(box);
-        };
-        r.readAsDataURL(file);
-      });
-    }
-
-    function saveUploadedItems() {
-      if (state.pendingFiles.length === 0) {
-        showToast('Drop or select at least one image first!');
-        return;
-      }
-      const category = document.getElementById('uploadCategory').value;
-      const material = document.getElementById('uploadMaterial').value;
-      const colour = state.uploadColour || 'Black';
-      const customName = document.getElementById('uploadName').value.trim();
-      const rawPrice = parseFloat(document.getElementById('uploadPrice').value);
-      const price = !isNaN(rawPrice) && rawPrice >= 0 ? rawPrice : null;
-      const tags = document.getElementById('uploadTags').value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
-      const seasons = state.uploadSeasons.length ? [...state.uploadSeasons] : ['All-Season'];
-      const occasions = state.uploadOccasions.length ? [...state.uploadOccasions] : ['Casual'];
-
-      let loaded = 0;
-      const total = state.pendingFiles.length;
-      state.pendingFiles.forEach((file, idx) => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
-          const item = {
-            id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-            category, colour, material, seasons, occasions, price, wearCount: 0, lastWorn: null, tags, isDemo: false,
-            name: customName ? (total > 1 ? `${customName} ${idx + 1}` : customName) : cleanName,
-            src: e.target.result
-          };
-          state.items.unshift(item);
-          state.activeIds[category] = item.id;
-          loaded++;
-          if (loaded === total) {
-            persistItems();
-            state.pendingFiles = [];
-            document.getElementById('fileInput').value = '';
-            document.getElementById('uploadName').value = '';
-            document.getElementById('uploadPrice').value = '';
-            document.getElementById('uploadTags').value = '';
-            document.getElementById('selectedFilesBadge').classList.add('hidden');
-            document.getElementById('uploadPreviewGrid').classList.add('hidden');
-            renderAll();
-            showToast(`Added ${total} item${total === 1 ? '' : 's'} to ${CATEGORY_META[category].label}!`);
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    // =====================================================================
-    // EDIT / DELETE / DEMO MANAGEMENT
-    // =====================================================================
-    function openEditModal(id) {
-      const item = state.items.find(i => i.id === id);
-      if (!item) return;
-      document.getElementById('editItemId').value = item.id;
-      document.getElementById('editItemPreview').src = item.src;
-      document.getElementById('editItemName').value = item.name;
-      document.getElementById('editItemCategory').value = item.category;
-      document.getElementById('editItemMaterial').value = item.material;
-      document.getElementById('editItemColour').value = item.colour;
-      document.getElementById('editItemPrice').value = item.price !== null ? item.price : '';
-      document.getElementById('editItemWearCount').value = item.wearCount || 0;
-      document.getElementById('editItemTags').value = (item.tags || []).join(', ');
-      state.editSeasons = [...item.seasons];
-      state.editOccasions = [...item.occasions];
-      renderEditChips();
-      document.getElementById('editModal').classList.remove('hidden');
-    }
-
-    function closeEditModal() {
-      document.getElementById('editModal').classList.add('hidden');
-    }
-
-    function commitEditItem() {
-      const id = document.getElementById('editItemId').value;
-      const item = state.items.find(i => i.id === id);
-      if (!item) return;
-      item.name = document.getElementById('editItemName').value.trim() || item.name;
-      item.category = document.getElementById('editItemCategory').value;
-      item.material = document.getElementById('editItemMaterial').value;
-      item.colour = document.getElementById('editItemColour').value;
-      const rawPrice = parseFloat(document.getElementById('editItemPrice').value);
-      item.price = !isNaN(rawPrice) && rawPrice >= 0 ? rawPrice : null;
-      const rawWears = parseInt(document.getElementById('editItemWearCount').value, 10);
-      item.wearCount = !isNaN(rawWears) && rawWears >= 0 ? rawWears : 0;
-      item.seasons = state.editSeasons.length ? [...state.editSeasons] : ['All-Season'];
-      item.occasions = state.editOccasions.length ? [...state.editOccasions] : ['Casual'];
-      item.tags = document.getElementById('editItemTags').value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
-      persistItems();
+      if (sbClient && sbUser && !item.isDemo) pushGarmentToCloud(item);
       closeEditModal();
       renderAll();
       showToast(`Updated "${item.name}"`);
     }
 
     function deleteItem(id) {
+      const target = state.items.find(i => i.id === id);
       state.items = state.items.filter(i => i.id !== id);
       persistItems();
+      if (target && !target.isDemo && sbClient && sbUser) {
+        deleteGarmentFromCloud(target.id, target.imagePath);
+      }
       renderAll();
       showToast('Item deleted.');
     }
