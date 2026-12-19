@@ -2210,10 +2210,15 @@ create policy "Users delete own wardrobe images"
           state.items = parsed.items.map(normalizeItem);
           state.savedLooks = Array.isArray(parsed.savedLooks) ? parsed.savedLooks : [];
           persistItems();
-      if (sbClient && sbUser && !item.isDemo) pushGarmentToCloud(item);
-      closeEditModal();
-      renderAll();
-      showToast(`Updated "${item.name}"`);
+          persistLooks();
+          renderAll();
+          showToast('Backup restored!');
+        } catch (err) {
+          showToast('Invalid backup JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
     }
 
     function deleteItem(id) {
