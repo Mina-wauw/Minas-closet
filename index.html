@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mina's Closet — Digital Wardrobe OS v3.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================================
+       THEME VARIABLES: DAY MODE & MIDNIGHT PLUM / SMOKED OBSIDIAN MODE
+       ===================================================================== */
+    :root, [data-theme="day"] {
+      --bg-page: #F6F4EF;
+      --grid-line: rgba(24, 24, 27, 0.07);
+      --surface: #FFFFFF;
+      --surface-alt: #F6F4EF;
+      --surface-header: #18181B;
+      --text-header: #F6F4EF;
+      --ink: #18181B;
+      --text-muted: #52525B;
+      --border: #18181B;
+      --shadow-color: #18181B;
+
+      --checker-a: #FAF9F6;
+      --checker-b: #EAE6DC;
+
+      --accent-yellow: #F7D147;
+      --accent-pink: #F4A6B8;
+      --accent-sky: #9CC5E8;
+      --accent-mint: #A8DFC6;
+      --accent-lavender: #D8B4FE;
+      --accent-peach: #FDBA74;
+      --btn-primary-text: #18181B;
+    }
+
+    [data-theme="midnight"] {
+      --bg-page: #1b1523;
+      --grid-line: #271f33;
+      --surface: #241c2f;
+      --surface-alt: #1f1729;
+      --surface-header: #130e1a;
+      --text-header: #e8e2f4;
+      --ink: #eee9f8;
+      --text-muted: #b3a8c9;
+      --border: #8e82a8;
+      --shadow-color: #0c0812;
+
+      --checker-a: #2c2338;
+      --checker-b: #352b44;
+
+      --accent-yellow: #d7c4f3;
+      --accent-pink: #c9869d;
+      --accent-sky: #6fa8b8;
+      --accent-mint: #7eb8a8;
+      --accent-lavender: #a992d6;
+      --accent-peach: #cfa286;
+      --btn-primary-text: #140f1d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--ink);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-mono-retro { font-family: 'Space Mono', monospace; }
+
+    .retro-box {
+      background-color: var(--surface);
+      border: 2.5px solid var(--border);
+      box-shadow: 4px 4px 0px var(--shadow-color);
+      border-radius: 12px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .retro-box-sm {
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: 2px 2px 0px var(--shadow-color);
+      border-radius: 10px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .retro-header-bar {
+      background-color: var(--surface-header);
+      color: var(--text-header);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .retro-btn {
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0px var(--shadow-color);
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .retro-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--shadow-color);
+    }
+    .retro-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--shadow-color);
+    }
+    .retro-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .retro-btn-sm {
+      border: 2px solid var(--border);
+      box-shadow: 2px 2px 0px var(--shadow-color);
+      border-radius: 8px;
+      font-weight: 700;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .retro-btn-sm:hover:not(:disabled) {
+      transform: translate(-0.5px, -0.5px);
+      box-shadow: 2.5px 2.5px 0px var(--shadow-color);
+    }
+    .retro-btn-sm:active:not(:disabled) {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 0.5px 0.5px 0px var(--shadow-color);
+    }
+    .retro-btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .retro-input {
+      background-color: var(--surface-alt);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      transition: border-color 0.15s ease, background-color 0.2s ease;
+    }
+    .retro-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--accent-yellow);
+    }
+
+    .transparency-stage {
+      background-color: var(--checker-a);
+      background-image:
+        linear-gradient(45deg, var(--checker-b) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-b) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+
+    .bg-accent-yellow { background-color: var(--accent-yellow); color: var(--btn-primary-text); }
+    .bg-accent-pink   { background-color: var(--accent-pink);   color: var(--btn-primary-text); }
+    .bg-accent-sky    { background-color: var(--accent-sky);    color: var(--btn-primary-text); }
+    .bg-accent-mint   { background-color: var(--accent-mint);   color: var(--btn-primary-text); }
+    .bg-surface-alt   { background-color: var(--surface-alt);   color: var(--ink); }
+    .text-muted       { color: var(--text-muted); }
+
+    @keyframes slotFlash {
+      0% { transform: scale(0.95) translateY(-6px); opacity: 0.55; filter: blur(1px); }
+      60% { transform: scale(1.03) translateY(2px); opacity: 0.9; filter: blur(0px); }
+      100% { transform: scale(1) translateY(0); opacity: 1; filter: blur(0px); }
+    }
+    .shuffling-item { animation: slotFlash 0.16s ease-out; }
+
+    .chip-btn {
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      background-color: var(--surface-alt);
+      color: var(--ink);
+    }
+    .chip-btn.active {
+      background-color: var(--accent-yellow);
+      color: var(--btn-primary-text);
+      box-shadow: 1.5px 1.5px 0px var(--shadow-color);
+    }
+
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .swatch-btn.active {
+      background: var(--accent-yellow);
+      color: var(--btn-primary-text);
+      box-shadow: 1.5px 1.5px 0px var(--shadow-color);
+      transform: translateY(-1px);
+    }
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .drop-zone-active {
+      outline: 3px solid var(--accent-yellow);
+      transform: scale(1.01);
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-animate { animation: toastIn 0.2s ease-out forwards; }
+
+    .kbd-pill {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--surface-alt); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6">
+
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- =================================================================
+         WINDOW HEADER & PRIMARY NAVIGATION
+         ================================================================= -->
+    <header class="retro-box overflow-hidden">
+      <div class="retro-header-bar px-4 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-3 h-3 rounded-full bg-[#F4A6B8] border border-white/30 shrink-0"></span>
+          <span class="w-3 h-3 rounded-full bg-[#F7D147] border border-white/30 shrink-0"></span>
+          <span class="w-3 h-3 rounded-full bg-[#A8DFC6] border border-white/30 shrink-0"></span>
+          <span class="font-mono-retro text-xs sm:text-sm tracking-wider ml-1 font-bold truncate">
+            MINA'S_CLOSET.EXE — v3.0
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="headerCount" class="font-mono-retro text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full hidden sm:inline">
+            0 items
+          </span>
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="font-mono-retro text-[11px] font-bold px-2.5 py-1 rounded-md border border-white/30 bg-white/10 hover:bg-white/20 transition-colors flex items-center gap-1.5" title="Toggle Midnight Mode (Shortcut: M)">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Midnight</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex flex-wrap items-center gap-2.5">
+            <span>Mina's Closet</span>
+            <span class="text-[10px] sm:text-[11px] font-mono-retro uppercase bg-accent-yellow border-2 border-[var(--border)] px-2 py-0.5 rounded-md">
+              DIGITAL WARDROBE OS // v3.0
+            </span>
+          </h1>
+          <p class="text-xs sm:text-sm text-muted mt-1">
+            Mix, match, filter by colour or season, log wears, and track cost-per-wear.
+          </p>
+        </div>
+
+        <!-- 5 Top Navigation Tabs -->
+        <nav class="flex flex-wrap items-center gap-2" aria-label="Primary navigation">
+          <button id="tabStudio" onclick="switchTab('studio')" class="retro-btn-sm px-3 py-2 text-xs sm:text-sm bg-accent-yellow">
+            Outfit Studio
+          </button>
+          <button id="tabAll" onclick="switchTab('all')" class="retro-btn-sm px-3 py-2 text-xs sm:text-sm bg-surface-alt">
+            All Items (<span id="allCountBadge">0</span>)
+          </button>
+          <button id="tabAdd" onclick="switchTab('add')" class="retro-btn-sm px-3 py-2 text-xs sm:text-sm bg-accent-pink flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Add Clothes
+          </button>
+          <button id="tabSaved" onclick="switchTab('saved')" class="retro-btn-sm px-3 py-2 text-xs sm:text-sm bg-surface-alt">
+            Saved Looks (<span id="savedCountBadge">0</span>)
+          </button>
+          <button id="tabStats" onclick="switchTab('stats')" class="retro-btn-sm px-3 py-2 text-xs sm:text-sm bg-surface-alt">
+            Stats &amp; Backup
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Storage Warning Banner -->
+    <div id="storageBanner" class="hidden retro-box-sm bg-accent-yellow px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm font-semibold">
+      <span><strong>Storage full:</strong> Your browser's localStorage quota was reached. Export a JSON backup and remove unused large images.</span>
+      <button onclick="this.parentElement.classList.add('hidden')" class="underline font-bold ml-3">Dismiss</button>
+    </div>
+
+    <!-- =================================================================
+         SHARED LIVE MULTI-CATEGORY FILTER BAR
+         (Visible in Outfit Studio & All Items views)
+         ================================================================= -->
+    <section id="sharedFilterBar" class="retro-box-sm p-3 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-mono-retro text-xs font-bold uppercase tracking-wider">Filter Closet</span>
+          <span id="filterMatchBadge" class="font-mono-retro text-[11px] font-bold px-2 py-0.5 rounded-full border border-[var(--border)] bg-accent-sky">
+            Showing all
+          </span>
+          <span id="activeColourDotWrap" class="hidden inline-flex items-center gap-1 text-[11px] font-mono-retro font-bold px-2 py-0.5 rounded-full border border-[var(--border)] bg-surface-alt">
+            <span id="activeColourDot" class="swatch-dot"></span>
+            <span id="activeColourLabel"></span>
+          </span>
+        </div>
+
+        <button onclick="clearFilters()" class="retro-btn-sm px-2.5 py-1 text-[11px] bg-surface-alt">
+          Clear Filters
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <input id="filterSearch" type="text" oninput="applyFilterChange()" placeholder="Search name, tags, colour..." class="retro-input px-3 py-1.5 text-xs sm:text-sm w-full" />
+
+        <select id="filterColour" onchange="applyFilterChange()" class="retro-input px-3 py-1.5 text-xs sm:text-sm font-semibold w-full">
+          <option value="all">Colour: All</option>
+        </select>
+
+        <select id="filterSeason" onchange="applyFilterChange()" class="retro-input px-3 py-1.5 text-xs sm:text-sm font-semibold w-full">
+          <option value="all">Season: All</option>
+          <option value="Spring">Spring</option>
+          <option value="Summer">Summer</option>
+          <option value="Autumn">Autumn</option>
+          <option value="Winter">Winter</option>
+          <option value="All-Season">All-Season</option>
+        </select>
+
+        <select id="filterMaterial" onchange="applyFilterChange()" class="retro-input px-3 py-1.5 text-xs sm:text-sm font-semibold w-full">
+          <option value="all">Material: All</option>
+        </select>
+
+        <select id="filterOccasion" onchange="applyFilterChange()" class="retro-input px-3 py-1.5 text-xs sm:text-sm font-semibold w-full">
+          <option value="all">Occasion: All</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 1: OUTFIT STUDIO
+         ================================================================= -->
+    <main id="panelStudio" class="space-y-4">
+      <section class="retro-box-sm p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="font-mono-retro text-[11px] uppercase font-bold text-muted hidden sm:inline">Mode:</span>
+          <div class="inline-flex rounded-lg border-2 border-[var(--border)] overflow-hidden bg-surface-alt">
+            <button id="modeSeparatesBtn" onclick="setOutfitMode('separates')" class="px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors">
+              Top + Bottom
+            </button>
+            <button id="modeDressBtn" onclick="setOutfitMode('dress')" class="px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors">
+              One-Piece Dress
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggleOuterwearBtn" onclick="toggleOuterwear()" class="retro-btn-sm px-3 py-1.5 text-xs flex items-center gap-1.5 bg-accent-sky">
+            Outerwear: ON
+          </button>
+          <button id="unlockAllBtn" onclick="unlockAllCategories()" class="retro-btn-sm px-2.5 py-1.5 text-xs bg-surface-alt">
+            Unlock All
+          </button>
+        </div>
+      </section>
+
+      <!-- Multi-Row Carousel Slots -->
+      <div id="carouselContainer" class="space-y-3"></div>
+
+      <!-- Sticky Bottom Action Bar + Shortcuts Hint -->
+      <section class="retro-box p-3.5 sm:p-4 space-y-2.5 sticky bottom-3 z-20">
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="undoBtn" onclick="undoOutfit()" class="retro-btn px-4 py-3 text-sm bg-surface-alt flex items-center gap-1.5" disabled title="Step back to previous outfit (Shortcut: Z)">
+            ↩ Undo
+          </button>
+
+          <button id="dressMeBtn" onclick="dressMe()" class="retro-btn px-7 sm:px-8 py-3 text-base sm:text-lg bg-accent-yellow flex items-center justify-center gap-2 tracking-wide">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            DRESS ME
+          </button>
+
+          <button onclick="logWornToday()" class="retro-btn px-4 py-3 text-sm bg-accent-sky flex items-center gap-1.5" title="Increment wear count for all displayed pieces">
+            ✓ Worn Today
+          </button>
+
+          <button onclick="openSaveLookModal()" class="retro-btn px-5 py-3 text-sm bg-accent-mint flex items-center gap-1.5" title="Save outfit to lookbook (Shortcut: S)">
+            ♥ Save Look
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-muted font-mono-retro">
+          <span><span class="kbd-pill">Space</span> Dress Me</span>
+          <span><span class="kbd-pill">Z</span> Undo</span>
+          <span><span class="kbd-pill">S</span> Save Look</span>
+          <span><span class="kbd-pill">M</span> Midnight Mode</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================
+         TAB 2: ALL ITEMS (Picture-List Gallery)
+         ================================================================= -->
+    <section id="panelAll" class="hidden space-y-4">
+      <div class="retro-box p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-[var(--border)]">
+          <div>
+            <h2 class="text-xl font-extrabold">All Items Gallery</h2>
+            <p class="text-xs sm:text-sm text-muted">
+              Showing <strong id="galleryFilteredCount">0</strong> of <strong id="galleryTotalCount">0</strong> garments.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="gallerySort" class="font-mono-retro text-[11px] font-bold uppercase text-muted">Sort:</label>
+            <select id="gallerySort" onchange="renderGallery()" class="retro-input px-2.5 py-1.5 text-xs font-bold">
+              <option value="newest">Newest First</option>
+              <option value="name">Name A–Z</option>
+              <option value="most_worn">Most Worn</option>
+              <option value="least_worn">Least Worn</option>
+              <option value="highest_value">Highest Value (£)</option>
+              <option value="lowest_cpw">Lowest Cost/Wear (£)</option>
+              <option value="colour">Colour</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="galleryCategoryPills" class="flex flex-wrap gap-2"></div>
+        <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 3: ADD CLOTHES
+         ================================================================= -->
+    <section id="panelAdd" class="hidden">
+      <div class="retro-box p-4 sm:p-6 space-y-5">
+        <div class="pb-3 border-b-2 border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold">Add Clothes to Mina's Closet</h2>
+            <p class="text-xs sm:text-sm text-muted">Upload transparent PNG, JPG, or WebP cutouts from PhotoCraft.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="clearDemoBtn" onclick="clearDemoItems()" class="retro-btn-sm px-2.5 py-1.5 text-xs bg-surface-alt">
+              Clear Demo Items
+            </button>
+            <button id="restoreDemoBtn" onclick="restoreDemoItems()" class="retro-btn-sm px-2.5 py-1.5 text-xs bg-surface-alt hidden">
+              Restore Demo Items
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Drag & Drop Zone + Live Previews -->
+          <div class="space-y-3">
+            <div id="dropZone" class="transparency-stage border-2 border-dashed border-[var(--border)] rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all min-h-[220px]" onclick="document.getElementById('fileInput').click()">
+              <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" onchange="handleFileSelect(event)" />
+              <svg class="w-12 h-12 mb-3 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+              <p class="font-extrabold text-base">Drop transparent PNGs here</p>
+              <p class="text-xs text-muted mt-1">or click to browse — multiple files supported</p>
+              <span id="selectedFilesBadge" class="hidden mt-3 text-xs font-mono-retro font-bold bg-accent-yellow border-2 border-[var(--border)] px-3 py-1 rounded-full">
+                0 files ready
+              </span>
+            </div>
+            <div id="uploadPreviewGrid" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+          </div>
+
+          <!-- Metadata Form -->
+          <div class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Category *</label>
+                <select id="uploadCategory" class="retro-input w-full px-3 py-2 text-sm font-semibold">
+                  <option value="outerwear">Outerwear</option>
+                  <option value="tops" selected>Tops</option>
+                  <option value="bottoms">Bottoms</option>
+                  <option value="dresses">Dresses</option>
+                  <option value="shoes">Shoes</option>
+                  <option value="accessories">Accessories</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Material *</label>
+                <select id="uploadMaterial" class="retro-input w-full px-3 py-2 text-sm font-semibold"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Item Name (optional)</label>
+                <input id="uploadName" type="text" placeholder="Leave blank for filename" class="retro-input w-full px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Price (£, optional)</label>
+                <input id="uploadPrice" type="number" min="0" step="0.01" placeholder="e.g., 45.00" class="retro-input w-full px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1.5">Colour *</label>
+              <select id="uploadColourSelect" onchange="syncUploadColourFromSelect()" class="retro-input w-full px-3 py-2 text-sm font-semibold mb-2"></select>
+              <div id="uploadColourSwatches" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1.5">Seasons</label>
+              <div id="uploadSeasonChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1.5">Occasions</label>
+              <div id="uploadOccasionChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Custom Tags (comma separated)</label>
+              <input id="uploadTags" type="text" placeholder="e.g., vintage, oversized, gold hardware" class="retro-input w-full px-3 py-2 text-sm" />
+            </div>
+
+            <button onclick="saveUploadedItems()" class="retro-btn w-full py-3 text-sm bg-accent-yellow">
+              Upload to Mina's Closet
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 4: SAVED LOOKS
+         ================================================================= -->
+    <section id="panelSaved" class="hidden">
+      <div class="retro-box p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b-2 border-[var(--border)]">
+          <div>
+            <h2 class="text-xl font-extrabold">Saved Looks Lookbook</h2>
+            <p class="text-xs sm:text-sm text-muted">Reload any saved outfit back into Outfit Studio with one click.</p>
+          </div>
+          <button onclick="switchTab('studio')" class="retro-btn-sm px-3 py-1.5 text-xs bg-accent-yellow">
+            ← Back to Outfit Studio
+          </button>
+        </div>
+        <div id="savedLooksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 5: STATS & BACKUP
+         ================================================================= -->
+    <section id="panelStats" class="hidden space-y-4">
+      <!-- KPI Row -->
+      <div id="statsKpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+
+      <!-- Visual Bar Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="retro-box p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-base flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
+            <span>Items by Category</span>
+            <span class="font-mono-retro text-[11px] text-muted">BAR_CHART.EXE</span>
+          </h3>
+          <div id="categoryChart" class="space-y-2.5"></div>
+        </div>
+
+        <div class="retro-box p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-base flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
+            <span>Items by Colour</span>
+            <span class="font-mono-retro text-[11px] text-muted">PALETTE.EXE</span>
+          </h3>
+          <div id="colourChart" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Most Worn & Underused Lists -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="retro-box p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-base border-b-2 border-[var(--border)] pb-2">Most Worn Pieces</h3>
+          <div id="mostWornList" class="space-y-2"></div>
+        </div>
+        <div class="retro-box p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-base border-b-2 border-[var(--border)] pb-2">Underused / Unworn Pieces</h3>
+          <div id="underusedList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="retro-box p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-extrabold text-base">Data Backup &amp; Restore</h3>
+          <p class="text-xs sm:text-sm text-muted mt-0.5">
+            Download a full JSON backup of Mina's Closet (items, prices, wear counts, and saved looks) or restore from a file.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="exportBackupJson()" class="retro-btn-sm px-4 py-2.5 text-xs sm:text-sm bg-accent-mint">
+            ↓ Export Closet JSON
+          </button>
+          <button onclick="document.getElementById('importFileInput').click()" class="retro-btn-sm px-4 py-2.5 text-xs sm:text-sm bg-accent-sky">
+            ↑ Import Closet JSON
+          </button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJson(event)" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-[11px] font-mono-retro text-muted py-3">
+      Mina's Closet — DIGITAL WARDROBE OS // v3.0 • Stored 100% offline in your browser
+    </footer>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: EDIT GARMENT METADATA
+       =================================================================== -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+    <div class="retro-box w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="retro-header-bar px-4 py-3 flex items-center justify-between">
+        <span class="font-mono-retro text-xs sm:text-sm font-bold tracking-wider">EDIT_ITEM.EXE</span>
+        <button onclick="closeEditModal()" class="font-bold text-lg leading-none px-2 hover:opacity-70">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5">
+        <input type="hidden" id="editItemId" />
+        <div class="flex items-center gap-4 pb-3 border-b border-[var(--border)]/30">
+          <div class="transparency-stage w-20 h-20 rounded-xl border-2 border-[var(--border)] flex items-center justify-center p-1.5 shrink-0">
+            <img id="editItemPreview" src="" alt="" class="max-w-full max-h-full object-contain" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Item Name</label>
+            <input id="editItemName" type="text" class="retro-input w-full px-3 py-1.5 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Category</label>
+            <select id="editItemCategory" class="retro-input w-full px-3 py-1.5 text-sm font-semibold">
+              <option value="outerwear">Outerwear</option>
+              <option value="tops">Tops</option>
+              <option value="bottoms">Bottoms</option>
+              <option value="dresses">Dresses</option>
+              <option value="shoes">Shoes</option>
+              <option value="accessories">Accessories</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Material</label>
+            <select id="editItemMaterial" class="retro-input w-full px-3 py-1.5 text-sm font-semibold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Colour</label>
+            <select id="editItemColour" class="retro-input w-full px-3 py-1.5 text-sm font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Price (£)</label>
+            <input id="editItemPrice" type="number" min="0" step="0.01" placeholder="0.00" class="retro-input w-full px-3 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Wear Count</label>
+            <input id="editItemWearCount" type="number" min="0" step="1" class="retro-input w-full px-3 py-1.5 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1.5">Seasons</label>
+          <div id="editSeasonChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1.5">Occasions</label>
+          <div id="editOccasionChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono-retro font-bold uppercase mb-1">Custom Tags (comma separated)</label>
+          <input id="editItemTags" type="text" class="retro-input w-full px-3 py-1.5 text-sm" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button onclick="closeEditModal()" class="retro-btn-sm px-4 py-2 text-xs bg-surface-alt">Cancel</button>
+          <button onclick="commitEditItem()" class="retro-btn-sm px-5 py-2 text-xs bg-accent-yellow">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: SAVE LOOK WITH OPTIONAL NAME
+       =================================================================== -->
+  <div id="saveLookModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3">
+    <div class="retro-box w-full max-w-sm overflow-hidden">
+      <div class="retro-header-bar px-4 py-2.5 flex items-center justify-between">
+        <span class="font-mono-retro text-xs font-bold">SAVE_LOOK.EXE</span>
+        <button onclick="closeSaveLookModal()" class="font-bold text-lg leading-none px-1">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <label class="block text-xs font-semibold">Give this outfit a name (optional):</label>
+        <input id="saveLookNameInput" type="text" placeholder="e.g., Rainy Day Plum" class="retro-input w-full px-3 py-2 text-sm" onkeydown="if(event.key==='Enter') confirmSaveLook()" />
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button onclick="closeSaveLookModal()" class="retro-btn-sm px-3 py-1.5 text-xs bg-surface-alt">Cancel</button>
+          <button onclick="confirmSaveLook()" class="retro-btn-sm px-4 py-1.5 text-xs bg-accent-mint">Save to Lookbook</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ===================================================================
+       APPLICATION JAVASCRIPT
+       =================================================================== -->
+  <script>
+    const STORAGE_KEY_ITEMS = 'minas_closet_items_v3';
+    const STORAGE_KEY_SAVED = 'minas_closet_saved_v3';
+    const STORAGE_KEY_THEME = 'minas_closet_theme_v3';
+
+    const ALL_SEASONS   = ['Spring', 'Summer', 'Autumn', 'Winter', 'All-Season'];
+    const ALL_MATERIALS = ['Cotton', 'Wool', 'Denim', 'Leather', 'Knit', 'Silk/Satin', 'Linen', 'Synthetic', 'Suede', 'Other'];
+    const ALL_OCCASIONS = ['Casual', 'Uni/Work', 'Going Out', 'Formal', 'Lounge', 'Travel', 'Gym'];
+
+    const COLOUR_PALETTE = [
+      { name: 'Black',         hex: '#18181B' },
+      { name: 'Charcoal',      hex: '#3F3F46' },
+      { name: 'Grey',          hex: '#9CA3AF' },
+      { name: 'White/Cream',   hex: '#F5F0E6' },
+      { name: 'Navy',          hex: '#1E3A5F' },
+      { name: 'Blue',          hex: '#5B8EC9' },
+      { name: 'Plum/Burgundy', hex: '#6D2E46' },
+      { name: 'Forest Green',  hex: '#2D5A43' },
+      { name: 'Silver',        hex: '#C4CAD4' },
+      { name: 'Brown',         hex: '#6B4423' },
+      { name: 'Camel',         hex: '#C69C6D' },
+      { name: 'Red',           hex: '#DC2626' },
+      { name: 'Pink',          hex: '#F4A6B8' },
+      { name: 'Purple',        hex: '#8B5CF6' },
+      { name: 'Yellow',        hex: '#F7D147' },
+      { name: 'Multi',         hex: 'linear-gradient(135deg,#F4A6B8,#F7D147,#7CA7D9,#7EB8A8)' }
+    ];
+
+    const CATEGORY_META = {
+      outerwear:   { label: 'Outerwear',   accentVar: 'var(--accent-sky)' },
+      tops:        { label: 'Tops',        accentVar: 'var(--accent-pink)' },
+      bottoms:     { label: 'Bottoms',     accentVar: 'var(--accent-yellow)' },
+      dresses:     { label: 'Dresses',     accentVar: 'var(--accent-lavender)' },
+      shoes:       { label: 'Shoes',       accentVar: 'var(--accent-mint)' },
+      accessories: { label: 'Accessories', accentVar: 'var(--accent-peach)' }
+    };
+
+    function getColourHex(name) {
+      const found = COLOUR_PALETTE.find(c => c.name === name);
+      return found ? found.hex : '#9CA3AF';
+    }
+
+    function swatchStyle(name) {
+      const hex = getColourHex(name);
+      return hex.startsWith('linear-gradient') ? `background-image:${hex}` : `background-color:${hex}`;
+    }
+
+    function makeSvgUri(body) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">${body}</svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const DEMO_ITEMS = [
+      // OUTERWEAR
+      {
+        id: 'demo-out-1', category: 'outerwear', name: 'Plum Wool Trench', colour: 'Plum/Burgundy',
+        seasons: ['Autumn', 'Winter'], material: 'Wool', occasions: ['Uni/Work', 'Formal', 'Going Out'],
+        price: 110, wearCount: 6, lastWorn: '2026-12-12', tags: ['longline', 'tailored'], isDemo: true,
+        src: makeSvgUri(`<path d="M32 20 L48 16 L60 32 L72 16 L88 20 L102 52 L92 104 L28 104 L18 52 Z" fill="#6D2E46" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/><path d="M48 16 L60 44 L72 16" fill="#4E1F32" stroke="#18181B" stroke-width="2.5"/><rect x="34" y="62" width="52" height="7" rx="2" fill="#4E1F32" stroke="#18181B" stroke-width="2"/>`)
+      },
+      {
+        id: 'demo-out-2', category: 'outerwear', name: 'Black Leather Moto', colour: 'Black',
+        seasons: ['Autumn', 'Winter', 'Spring'], material: 'Leather', occasions: ['Going Out', 'Casual'],
+        price: 95, wearCount: 9, lastWorn: '2026-12-16', tags: ['edgy', 'silver zip'], isDemo: true,
+        src: makeSvgUri(`<path d="M30 22 L46 16 L60 34 L74 16 L90 22 L104 52 L92 60 L86 44 L86 92 L34 92 L34 44 L28 60 L16 52 Z" fill="#18181B" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 16 L64 46 L42 66" fill="none" stroke="#C4CAD4" stroke-width="3"/><line x1="64" y1="46" x2="64" y2="92" stroke="#C4CAD4" stroke-width="2.5"/>`)
+      },
+      {
+        id: 'demo-out-3', category: 'outerwear', name: 'Cropped Denim Jacket', colour: 'Blue',
+        seasons: ['Spring', 'Summer', 'Autumn'], material: 'Denim', occasions: ['Casual', 'Travel'],
+        price: 55, wearCount: 4, lastWorn: '2026-10-08', tags: ['vintage', 'wash'], isDemo: true,
+        src: makeSvgUri(`<path d="M32 24 L46 18 L60 30 L74 18 L88 24 L102 52 L90 58 L84 44 L84 82 L36 82 L36 44 L30 58 L18 52 Z" fill="#5B8EC9" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/><rect x="40" y="42" width="14" height="14" rx="2" fill="#4675AC" stroke="#18181B" stroke-width="2"/><rect x="66" y="42" width="14" height="14" rx="2" fill="#4675AC" stroke="#18181B" stroke-width="2"/><line x1="60" y1="30" x2="60" y2="82" stroke="#18181B" stroke-width="2.5"/>`)
+      },
+      {
+        id: 'demo-out-4', category: 'outerwear', name: 'Forest Green Cardigan', colour: 'Forest Green',
+        seasons: ['Autumn', 'Winter'], material: 'Knit', occasions: ['Casual', 'Lounge', 'Uni/Work'],
+        price: 42, wearCount: 0, lastWorn: null, tags: ['cozy', 'knitwear'], isDemo: true,
+        src: makeSvgUri(`<path d="M30 22 L48 18 L60 38 L72 18 L90 22 L104 52 L90 60 L86 46 L86 98 L34 98 L34 46 L30 60 L16 52 Z" fill="#2D5A43" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/><circle cx="60" cy="52" r="2.8" fill="#E5E0D5"/><circle cx="60" cy="68" r="2.8" fill="#E5E0D5"/><circle cx="60" cy="84" r="2.8" fill="#E5E0D5"/>`)
+      },
+
+      // TOPS
+      {
+        id: 'demo-top-1', category: 'tops', name: 'Cream Silk Cami', colour: 'White/Cream',
+        seasons: ['Spring', 'Summer'], material: 'Silk/Satin', occasions: ['Going Out', 'Formal'],
+        price: 38, wearCount: 5, lastWorn: '2026-11-21', tags: ['lace', 'date'], isDemo: true,
+        src: makeSvgUri(`<path d="M44 20 L44 38 M76 20 L76 38" stroke="#18181B" stroke-width="3.5" stroke-linecap="round"/><path d="M38 38 Q60 48 82 38 L86 92 L34 92 Z" fill="#F5F0E6" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>`)
+      },
+      {
+        id: 'demo-top-2', category: 'tops', name: 'Charcoal Ribbed Knit', colour: 'Charcoal',
+        seasons: ['Autumn', 'Winter'], material: 'Knit', occasions: ['Uni/Work', 'Casual', 'Travel'],
+        price: 40, wearCount: 8, lastWorn: '2026-12-17', tags: ['turtleneck', 'basics'], isDemo: true,
+        src: makeSvgUri(`<rect x="46" y="14" width="28" height="14" rx="3" fill="#3F3F46" stroke="#18181B" stroke-width="3"/><path d="M34 28 L86 28 L98 62 L86 68 L80 48 L80 96 L40 96 L40 48 L34 68 L22 62 Z" fill="#3F3F46" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>`)
+      },
+      {
+        id: 'demo-top-3', category: 'tops', name: 'Navy Poplin Shirt', colour: 'Navy',
+        seasons: ['All-Season'], material: 'Cotton', occasions: ['Uni/Work', 'Formal'],
+        price: 35, wearCount: 2, lastWorn: '2026-11-02', tags: ['crisp', 'collar'], isDemo: true,
+        src: makeSvgUri(`<path d="M32 24 L46 18 L60 30 L74 18 L88 24 L102 50 L88 56 L82 42 L82 96 L38 96 L38 42 L32 56 L18 50 Z" fill="#1E3A5F" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/><line x1="60" y1="30" x2="60" y2="96" stroke="#C4CAD4" stroke-width="2"/>`)
+      },
+      {
+        id: 'demo-top-4', category: 'tops', name: 'Dusty Pink Vest', colour: 'Pink',
+        seasons: ['Spring', 'Autumn'], material: 'Knit', occasions: ['Uni/Work', 'Casual'],
+        price: 28, wearCount: 1, lastWorn: '2026-09-20', tags: ['preppy', 'layered'], isDemo: true,
+        src: makeSvgUri(`<path d="M38 20 L48 20 L60 40 L72 20 L82 20 L86 48 L84 96 L36 96 L34 48 Z" fill="#F4A6B8" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>`)
+      },
+
+      // BOTTOMS
+      {
+        id: 'demo-bot-1', category: 'bottoms', name: 'Charcoal Pleated Skirt', colour: 'Charcoal',
+        seasons: ['Spring', 'Autumn', 'Winter'], material: 'Wool', occasions: ['Uni/Work', 'Going Out', 'Formal'],
+        price: 48, wearCount: 7, lastWorn: '2026-12-10', tags: ['mini', 'pleated'], isDemo: true,
+        src: makeSvgUri(`<path d="M34 28 L86 28 L98 88 L22 88 Z" fill="#3F3F46" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/><rect x="34" y="24" width="52" height="10" rx="2" fill="#27272A" stroke="#18181B" stroke-width="2"/><path d="M44 34 L36 88 M54 34 L50 88 M66 34 L70 88 M76 34 L84 88" stroke="#FFFFFF" stroke-width="1.5" opacity="0.35"/>`)
+      },
+      {
+        id: 'demo-bot-2', category: 'bottoms', name: 'Straight Blue Jeans', colour: 'Blue',
+        seasons: ['All-Season'], material: 'Denim', occasions: ['Casual', 'Travel'],
+        price: 65, wearCount: 14, lastWorn: '2026-12-18', tags: ['everyday', 'high-rise'], isDemo: true,
+        src: makeSvgUri(`<path d="M34 18 L86 18 L88 102 L65 102 L60 56 L55 102 L32 102 Z" fill="#5B8EC9" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/><line x1="34" y1="28" x2="86" y2="28" stroke="#18181B" stroke-width="2.5"/><circle cx="60" cy="23" r="2.2" fill="#18181B"/>`)
+      },
+      {
+        id: 'demo-bot-3', category: 'bottoms', name: 'Camel Tailored Trousers', colour: 'Camel',
+        seasons: ['Spring', 'Autumn'], material: 'Linen', occasions: ['Uni/Work', 'Formal'],
+        price: 58, wearCount: 3, lastWorn: '2026-10-28', tags: ['wide-leg'], isDemo: true,
+        src: makeSvgUri(`<path d="M32 18 L88 18 L92 102 L64 102 L60 54 L56 102 L28 102 Z" fill="#C69C6D" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/><line x1="32" y1="28" x2="88" y2="28" stroke="#18181B" stroke-width="2.5"/>`)
+      },
+
+      // DRESSES
+      {
+        id: 'demo-drs-1', category: 'dresses', name: 'Black Satin Slip Dress', colour: 'Black',
+        seasons: ['All-Season'], material: 'Silk/Satin', occasions: ['Going Out', 'Formal'],
+        price: 75, wearCount: 4, lastWorn: '2026-12-01', tags: ['evening', '90s'], isDemo: true,
+        src: makeSvgUri(`<path d="M44 18 L44 34 M76 18 L76 34" stroke="#18181B" stroke-width="3.5" stroke-linecap="round"/><path d="M40 34 Q60 44 80 34 L88 100 L32 100 Z" fill="#18181B" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>`)
+      },
+      {
+        id: 'demo-drs-2', category: 'dresses', name: 'Plum Velvet Mini', colour: 'Plum/Burgundy',
+        seasons: ['Autumn', 'Winter'], material: 'Synthetic', occasions: ['Going Out', 'Formal'],
+        price: 68, wearCount: 0, lastWorn: null, tags: ['party', 'new'], isDemo: true,
+        src: makeSvgUri(`<path d="M42 20 L48 34 M78 20 L72 34" stroke="#18181B" stroke-width="3.5" stroke-linecap="round"/><path d="M38 34 L82 34 L76 58 L92 100 L28 100 L44 58 Z" fill="#6D2E46" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/>`)
+      },
+
+      // SHOES
+      {
+        id: 'demo-sho-1', category: 'shoes', name: 'Black Mary Janes', colour: 'Black',
+        seasons: ['Spring', 'Autumn', 'Winter'], material: 'Leather', occasions: ['Uni/Work', 'Going Out', 'Formal'],
+        price: 85, wearCount: 11, lastWorn: '2026-12-15', tags: ['platform', 'chunky'], isDemo: true,
+        src: makeSvgUri(`<path d="M22 68 Q28 48 42 52 Q52 66 74 68 Q96 68 98 82 L20 82 Z" fill="#18181B" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><rect x="20" y="82" width="78" height="10" rx="3" fill="#000"/><path d="M44 56 L58 70" stroke="#E5E0D5" stroke-width="3" stroke-linecap="round"/>`)
+      },
+      {
+        id: 'demo-sho-2', category: 'shoes', name: 'Silver Metallic Loafers', colour: 'Silver',
+        seasons: ['Spring', 'Summer', 'Autumn'], material: 'Leather', occasions: ['Going Out', 'Uni/Work'],
+        price: 72, wearCount: 2, lastWorn: '2026-11-18', tags: ['statement', 'shiny'], isDemo: true,
+        src: makeSvgUri(`<path d="M22 68 L36 52 L54 56 L88 66 Q98 68 98 82 L20 82 Z" fill="#C4CAD4" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/><rect x="20" y="82" width="78" height="9" rx="3" fill="#3F3F46"/>`)
+      },
+      {
+        id: 'demo-sho-3', category: 'shoes', name: 'Cream Suede Boots', colour: 'White/Cream',
+        seasons: ['Autumn', 'Winter'], material: 'Suede', occasions: ['Casual', 'Going Out'],
+        price: 98, wearCount: 5, lastWorn: '2026-12-06', tags: ['retro', 'knee-high'], isDemo: true,
+        src: makeSvgUri(`<path d="M36 22 L66 22 L66 66 Q88 68 92 84 L32 84 L32 68 Z" fill="#F5F0E6" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round"/><rect x="32" y="84" width="16" height="14" rx="2" fill="#18181B"/><rect x="70" y="84" width="22" height="8" rx="2" fill="#18181B"/>`)
+      },
+
+      // ACCESSORIES
+      {
+        id: 'demo-acc-1', category: 'accessories', name: 'Silver Oval Shades', colour: 'Silver',
+        seasons: ['Spring', 'Summer', 'All-Season'], material: 'Other', occasions: ['Casual', 'Travel'],
+        price: 22, wearCount: 6, lastWorn: '2026-11-30', tags: ['90s', 'eyewear'], isDemo: true,
+        src: makeSvgUri(`<rect x="14" y="44" width="40" height="28" rx="14" fill="#27272A" stroke="#C4CAD4" stroke-width="4"/><rect x="66" y="44" width="40" height="28" rx="14" fill="#27272A" stroke="#C4CAD4" stroke-width="4"/><path d="M54 54 Q60 48 66 54" fill="none" stroke="#C4CAD4" stroke-width="4"/>`)
+      },
+      {
+        id: 'demo-acc-2', category: 'accessories', name: 'Black Mini Bag', colour: 'Black',
+        seasons: ['All-Season'], material: 'Leather', occasions: ['Going Out', 'Formal', 'Casual'],
+        price: 60, wearCount: 10, lastWorn: '2026-12-16', tags: ['purse', 'everyday'], isDemo: true,
+        src: makeSvgUri(`<path d="M40 52 C40 24, 80 24, 80 52" fill="none" stroke="#18181B" stroke-width="4"/><rect x="26" y="50" width="68" height="44" rx="10" fill="#18181B" stroke="#000" stroke-width="3.5"/><path d="M26 58 L60 74 L94 58" fill="none" stroke="#C4CAD4" stroke-width="2.5"/><circle cx="60" cy="74" r="4" fill="#C4CAD4"/>`)
+      },
+      {
+        id: 'demo-acc-3', category: 'accessories', name: 'Forest Green Scarf', colour: 'Forest Green',
+        seasons: ['Autumn', 'Winter'], material: 'Wool', occasions: ['Casual', 'Travel'],
+        price: 25, wearCount: 3, lastWorn: '2026-12-09', tags: ['warm', 'cozy'], isDemo: true,
+        src: makeSvgUri(`<path d="M28 32 Q60 20 92 32 L92 52 Q60 42 28 52 Z" fill="#2D5A43" stroke="#18181B" stroke-width="3"/><rect x="34" y="48" width="20" height="50" rx="4" fill="#2D5A43" stroke="#18181B" stroke-width="3"/><rect x="66" y="48" width="20" height="42" rx="4" fill="#234735" stroke="#18181B" stroke-width="3"/>`)
+      }
+    ];
+
+    let state = {
+      items: [],
+      savedLooks: [],
+      activeTab: 'studio',
+      theme: 'day',
+      outfitMode: 'separates',
+      showOuterwear: true,
+      activeIds: { outerwear: null, tops: null, bottoms: null, dresses: null, shoes: null, accessories: null },
+      locked: { outerwear: false, tops: false, bottoms: false, dresses: false, shoes: false, accessories: false },
+      history: [],
+      filters: { search: '', colour: 'all', season: 'all', material: 'all', occasion: 'all' },
+      galleryCategory: 'all',
+      pendingFiles: [],
+      uploadColour: 'Black',
+      uploadSeasons: ['All-Season'],
+      uploadOccasions: ['Casual'],
+      editSeasons: [],
+      editOccasions: []
+    };
+
+    // =====================================================================
+    // INIT & DROPDOWNS
+    // =====================================================================
+    function initApp() {
+      populateSelects();
+      applyTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'day', false);
+
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_ITEMS);
+        state.items = stored ? JSON.parse(stored).map(normalizeItem) : [...DEMO_ITEMS];
+      } catch (e) {
+        state.items = [...DEMO_ITEMS];
+      }
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SAVED);
+        state.savedLooks = saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        state.savedLooks = [];
+      }
+
+      renderUploadColourSwatches();
+      renderUploadChips();
+      setupDragAndDrop();
+      setupKeyboardShortcuts();
+      renderAll();
+    }
+
+    function normalizeItem(item) {
+      return {
+        ...item,
+        colour: item.colour || 'Black',
+        seasons: Array.isArray(item.seasons) && item.seasons.length ? item.seasons : ['All-Season'],
+        material: item.material || 'Cotton',
+        occasions: Array.isArray(item.occasions) && item.occasions.length ? item.occasions : ['Casual'],
+        price: typeof item.price === 'number' && !isNaN(item.price) ? item.price : null,
+        wearCount: typeof item.wearCount === 'number' && !isNaN(item.wearCount) ? item.wearCount : 0,
+        lastWorn: item.lastWorn || null,
+        tags: Array.isArray(item.tags) ? item.tags : []
+      };
+    }
+
+    function populateSelects() {
+      const colourFilter = document.getElementById('filterColour');
+      colourFilter.innerHTML = `<option value="all">Colour: All</option>` +
+        COLOUR_PALETTE.map(c => `<option value="${c.name}">● ${c.name}</option>`).join('');
+
+      const colourOptions = COLOUR_PALETTE.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+      document.getElementById('uploadColourSelect').innerHTML = colourOptions;
+      document.getElementById('editItemColour').innerHTML = colourOptions;
+
+      const matFilter = document.getElementById('filterMaterial');
+      matFilter.innerHTML = `<option value="all">Material: All</option>` +
+        ALL_MATERIALS.map(m => `<option value="${m}">${m}</option>`).join('');
+      const matOptions = ALL_MATERIALS.map(m => `<option value="${m}">${m}</option>`).join('');
+      document.getElementById('uploadMaterial').innerHTML = matOptions;
+      document.getElementById('editItemMaterial').innerHTML = matOptions;
+
+      const occFilter = document.getElementById('filterOccasion');
+      occFilter.innerHTML = `<option value="all">Occasion: All</option>` +
+        ALL_OCCASIONS.map(o => `<option value="${o}">${o}</option>`).join('');
+    }
+
+    function applyTheme(theme, persist = true) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeIcon').textContent = theme === 'midnight' ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = theme === 'midnight' ? 'Day Mode' : 'Midnight';
+      if (persist) { try { localStorage.setItem(STORAGE_KEY_THEME, theme); } catch (e) {} }
+    }
+
+    function toggleTheme() {
+      applyTheme(state.theme === 'day' ? 'midnight' : 'day');
+    }
+
+    function persistItems() {
+      try { localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(state.items)); }
+      catch (e) { document.getElementById('storageBanner').classList.remove('hidden'); }
+    }
+
+    function persistSavedLooks() {
+      try { localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(state.savedLooks)); }
+      catch (e) { document.getElementById('storageBanner').classList.remove('hidden'); }
+    }
+
+    // =====================================================================
+    // KEYBOARD SHORTCUTS
+    // =====================================================================
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', e => {
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (!document.getElementById('editModal').classList.contains('hidden')) return;
+        if (!document.getElementById('saveLookModal').classList.contains('hidden')) return;
+
+        if (e.code === 'Space' && state.activeTab === 'studio') {
+          e.preventDefault();
+          dressMe();
+        } else if ((e.key === 'z' || e.key === 'Z') && state.activeTab === 'studio') {
+          e.preventDefault();
+          undoOutfit();
+        } else if ((e.key === 's' || e.key === 'S') && state.activeTab === 'studio') {
+          e.preventDefault();
+          openSaveLookModal();
+        } else if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleTheme();
+        }
+      });
+    }
+
+    // =====================================================================
+    // FILTERING & HISTORY
+    // =====================================================================
+    function getFilteredItems(categoryFilter = 'all') {
+      const q = state.filters.search.trim().toLowerCase();
+      return state.items.filter(item => {
+        if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
+        if (state.filters.colour !== 'all' && item.colour !== state.filters.colour) return false;
+        if (state.filters.season !== 'all' && !item.seasons.includes(state.filters.season) && !item.seasons.includes('All-Season')) return false;
+        if (state.filters.material !== 'all' && item.material !== state.filters.material) return false;
+        if (state.filters.occasion !== 'all' && !item.occasions.includes(state.filters.occasion)) return false;
+        if (q) {
+          const hay = [item.name, item.colour, item.material, item.category, ...(item.tags || []), ...(item.seasons || []), ...(item.occasions || [])].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function applyFilterChange() {
+      state.filters.search = document.getElementById('filterSearch').value;
+      state.filters.colour = document.getElementById('filterColour').value;
+      state.filters.season = document.getElementById('filterSeason').value;
+      state.filters.material = document.getElementById('filterMaterial').value;
+      state.filters.occasion = document.getElementById('filterOccasion').value;
+      renderAll();
+    }
+
+    function clearFilters() {
+      state.filters = { search: '', colour: 'all', season: 'all', material: 'all', occasion: 'all' };
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterColour').value = 'all';
+      document.getElementById('filterSeason').value = 'all';
+      document.getElementById('filterMaterial').value = 'all';
+      document.getElementById('filterOccasion').value = 'all';
+      renderAll();
+      showToast('Filters cleared!');
+    }
+
+    function pushHistory() {
+      state.history.push({
+        activeIds: { ...state.activeIds },
+        outfitMode: state.outfitMode,
+        showOuterwear: state.showOuterwear
+      });
+      if (state.history.length > 25) state.history.shift();
+      updateUndoButton();
+    }
+
+    function undoOutfit() {
+      if (state.history.length === 0) return;
+      const prev = state.history.pop();
+      state.activeIds = { ...prev.activeIds };
+      state.outfitMode = prev.outfitMode;
+      state.showOuterwear = prev.showOuterwear;
+      renderAll();
+      showToast('Stepped back to previous outfit!');
+    }
+
+    function updateUndoButton() {
+      const btn = document.getElementById('undoBtn');
+      if (btn) btn.disabled = state.history.length === 0;
+    }
+
+    function getVisibleCategories() {
+      const list = [];
+      if (state.showOuterwear) list.push('outerwear');
+      if (state.outfitMode === 'separates') list.push('tops', 'bottoms');
+      else list.push('dresses');
+      list.push('shoes', 'accessories');
+      return list;
+    }
+
+    // =====================================================================
+    // RENDERING: ALL VIEWS
+    // =====================================================================
+    function renderAll() {
+      const total = state.items.length;
+      const filteredAll = getFilteredItems('all');
+
+      document.getElementById('headerCount').textContent = `${total} item${total === 1 ? '' : 's'}`;
+      document.getElementById('allCountBadge').textContent = total;
+      document.getElementById('savedCountBadge').textContent = state.savedLooks.length;
+
+      const isFiltered = state.filters.search || state.filters.colour !== 'all' || state.filters.season !== 'all' || state.filters.material !== 'all' || state.filters.occasion !== 'all';
+      document.getElementById('filterMatchBadge').textContent = isFiltered ? `${filteredAll.length} of ${total} match` : `All ${total} items`;
+
+      const dotWrap = document.getElementById('activeColourDotWrap');
+      if (state.filters.colour !== 'all') {
+        dotWrap.classList.remove('hidden');
+        document.getElementById('activeColourDot').setAttribute('style', swatchStyle(state.filters.colour));
+        document.getElementById('activeColourLabel').textContent = state.filters.colour;
+      } else {
+        dotWrap.classList.add('hidden');
+      }
+
+      const sepBtn = document.getElementById('modeSeparatesBtn');
+      const drsBtn = document.getElementById('modeDressBtn');
+      sepBtn.style.backgroundColor = state.outfitMode === 'separates' ? 'var(--accent-yellow)' : 'transparent';
+      sepBtn.style.color = state.outfitMode === 'separates' ? 'var(--btn-primary-text)' : 'var(--ink)';
+      drsBtn.style.backgroundColor = state.outfitMode === 'dress' ? 'var(--accent-yellow)' : 'transparent';
+      drsBtn.style.color = state.outfitMode === 'dress' ? 'var(--btn-primary-text)' : 'var(--ink)';
+
+      const outBtn = document.getElementById('toggleOuterwearBtn');
+      outBtn.textContent = `Outerwear: ${state.showOuterwear ? 'ON' : 'OFF'}`;
+      outBtn.className = `retro-btn-sm px-3 py-1.5 text-xs ${state.showOuterwear ? 'bg-accent-sky' : 'bg-surface-alt text-muted'}`;
+
+      const hasDemo = state.items.some(i => i.isDemo);
+      document.getElementById('clearDemoBtn').classList.toggle('hidden', !hasDemo);
+      document.getElementById('restoreDemoBtn').classList.toggle('hidden', hasDemo);
+
+      updateUndoButton();
+      renderCarousel();
+      renderGallery();
+      renderSavedLooks();
+      renderStats();
+    }
+
+    function renderCarousel(animatedCats = []) {
+      const container = document.getElementById('carouselContainer');
+      const visibleCats = getVisibleCategories();
+
+      container.innerHTML = visibleCats.map(cat => {
+        const meta = CATEGORY_META[cat];
+        const catItems = getFilteredItems(cat);
+        const isLocked = state.locked[cat];
+        const isAnim = animatedCats.includes(cat);
+
+        let currentIdx = catItems.findIndex(i => i.id === state.activeIds[cat]);
+        if (currentIdx === -1) {
+          currentIdx = 0;
+          state.activeIds[cat] = catItems[0]?.id || null;
+        }
+        const item = catItems[currentIdx];
+
+        const innerHtml = item ? `
+          <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-5 w-full justify-center ${isAnim ? 'shuffling-item' : ''}">
+            <div class="transparency-stage w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-xl border-2 border-[var(--border)] flex items-center justify-center p-2">
+              <img src="${item.src}" alt="${escapeHtml(item.name)}" class="max-w-full max-h-full object-contain drop-shadow-sm" />
+            </div>
+            <div class="text-center sm:text-left min-w-0 max-w-sm">
+              <p class="font-extrabold text-sm sm:text-base truncate">${escapeHtml(item.name)}</p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-1 mt-1.5">
+                <span class="inline-flex items-center gap-1 text-[10px] font-mono-retro font-bold px-2 py-0.5 rounded-full border border-[var(--border)] bg-surface-alt">
+                  <span class="swatch-dot" style="${swatchStyle(item.colour)}"></span>${escapeHtml(item.colour)}
+                </span>
+                <span class="text-[10px] font-mono-retro font-bold px-2 py-0.5 rounded-full border border-[var(--border)] bg-surface-alt">${escapeHtml(item.material)}</span>
+                <span class="text-[10px] font-mono-retro font-bold px-2 py-0.5 rounded-full border border-[var(--border)] bg-accent-sky">Worn ${item.wearCount}×</span>
+              </div>
+              <p class="font-mono-retro text-[11px] text-muted mt-2">
+                ${currentIdx + 1} / ${catItems.length} matching
+                ${item.price !== null && item.wearCount > 0 ? ` • £${(item.price / item.wearCount).toFixed(2)}/wear` : ''}
+              </p>
+            </div>
+          </div>
+        ` : `
+          <div class="text-center py-5 px-4">
+            <p class="font-bold text-sm text-muted">No matching items — clear filters or add one</p>
+            <div class="flex justify-center gap-2 mt-2">
+              <button onclick="clearFilters()" class="retro-btn-sm px-2.5 py-1 text-xs bg-surface-alt">Clear Filters</button>
+              <button onclick="goToAddWithCategory('${cat}')" class="retro-btn-sm px-2.5 py-1 text-xs bg-accent-pink">+ Add Item</button>
+            </div>
+          </div>
+        `;
+
+        return `
+          <div class="retro-box overflow-hidden flex flex-col sm:flex-row items-stretch">
+            <div style="background-color: ${meta.accentVar}; color: var(--btn-primary-text);" class="sm:w-44 shrink-0 p-3 border-b-2 sm:border-b-0 sm:border-r-2 border-[var(--border)] flex sm:flex-col items-center justify-between gap-2">
+              <span class="font-mono-retro text-xs sm:text-sm font-bold uppercase tracking-wider">${meta.label}</span>
+              <button onclick="toggleLock('${cat}')" class="retro-btn-sm px-2.5 py-1 text-xs flex items-center gap-1 ${isLocked ? 'bg-[#18181B] text-[#F7D147]' : 'bg-white text-[#18181B]'}">
+                ${isLocked ? '🔒 Locked' : '🔓 Lock'}
+              </button>
+            </div>
+            <div class="flex-1 p-3 sm:p-4 flex items-center justify-between gap-2 sm:gap-4 ${isLocked ? 'ring-2 ring-inset ring-[var(--accent-yellow)]' : ''}">
+              <button onclick="cycleItem('${cat}', -1)" class="retro-btn-sm w-10 h-10 shrink-0 bg-surface-alt flex items-center justify-center text-base" ${catItems.length < 2 ? 'disabled' : ''}>◀</button>
+              <div class="flex-1 flex items-center justify-center min-h-[112px]">${innerHtml}</div>
+              <button onclick="cycleItem('${cat}', 1)" class="retro-btn-sm w-10 h-10 shrink-0 bg-surface-alt flex items-center justify-center text-base" ${catItems.length < 2 ? 'disabled' : ''}>▶</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderGallery() {
+      const pillsEl = document.getElementById('galleryCategoryPills');
+      const categories = ['all', 'outerwear', 'tops', 'bottoms', 'dresses', 'shoes', 'accessories'];
+      pillsEl.innerHTML = categories.map(cat => {
+        const label = cat === 'all' ? 'All' : CATEGORY_META[cat].label;
+        const active = state.galleryCategory === cat;
+        return `<button onclick="setGalleryCategory('${cat}')" class="retro-btn-sm px-3 py-1 text-xs ${active ? 'bg-accent-yellow' : 'bg-surface-alt'}">${label}</button>`;
+      }).join('');
+
+      let list = getFilteredItems(state.galleryCategory);
+      const sortBy = document.getElementById('gallerySort').value;
+
+      if (sortBy === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+      else if (sortBy === 'most_worn') list.sort((a, b) => b.wearCount - a.wearCount);
+      else if (sortBy === 'least_worn') list.sort((a, b) => a.wearCount - b.wearCount);
+      else if (sortBy === 'highest_value') list.sort((a, b) => (b.price || 0) - (a.price || 0));
+      else if (sortBy === 'lowest_cpw') {
+        const cpw = i => (i.price !== null && i.wearCount > 0) ? (i.price / i.wearCount) : Infinity;
+        list.sort((a, b) => cpw(a) - cpw(b));
+      } else if (sortBy === 'colour') list.sort((a, b) => a.colour.localeCompare(b.colour));
+
+      document.getElementById('galleryFilteredCount').textContent = list.length;
+      document.getElementById('galleryTotalCount').textContent = state.items.length;
+
+      const grid = document.getElementById('galleryGrid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 border-2 border-dashed border-[var(--border)] rounded-xl">
+          <p class="font-bold text-muted">No garments match your current filters.</p>
+          <button onclick="clearFilters(); setGalleryCategory('all')" class="mt-3 retro-btn-sm px-3 py-1.5 text-xs bg-accent-yellow">Reset Filters</button>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const cpwText = (item.price !== null && item.wearCount > 0) ? `£${(item.price / item.wearCount).toFixed(2)}/wear` : (item.price !== null ? `£${item.price.toFixed(2)}` : null);
+        return `
+          <div class="retro-box-sm p-3 flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="transparency-stage h-36 rounded-lg border-2 border-[var(--border)] flex items-center justify-center p-2 mb-2.5 relative">
+                <img src="${item.src}" alt="${escapeHtml(item.name)}" class="max-w-full max-h-full object-contain drop-shadow-sm" />
+                <span class="absolute top-1.5 right-1.5 text-[9px] font-mono-retro font-bold px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-surface-alt">
+                  Worn ${item.wearCount}×
+                </span>
+              </div>
+              <div class="flex items-start justify-between gap-1.5">
+                <p class="font-extrabold text-sm leading-tight">${escapeHtml(item.name)}</p>
+                <span class="text-[9px] font-mono-retro font-bold uppercase px-1.5 py-0.5 rounded border border-[var(--border)] shrink-0" style="background-color:${CATEGORY_META[item.category].accentVar}; color:var(--btn-primary-text);">
+                  ${CATEGORY_META[item.category].label}
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <span class="inline-flex items-center gap-1 text-[10px] font-mono-retro font-bold px-1.5 py-0.5 rounded bg-surface-alt border border-[var(--border)]/60">
+                  <span class="swatch-dot" style="${swatchStyle(item.colour)}"></span>${escapeHtml(item.colour)}
+                </span>
+                <span class="text-[10px] font-mono-retro px-1.5 py-0.5 rounded bg-surface-alt border border-[var(--border)]/40">${escapeHtml(item.material)}</span>
+                ${cpwText ? `<span class="text-[10px] font-mono-retro font-bold px-1.5 py-0.5 rounded bg-accent-mint">${cpwText}</span>` : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-[var(--border)]/30">
+              <button onclick="wearItem('${item.id}')" class="retro-btn-sm py-1.5 text-[11px] bg-accent-yellow">Wear</button>
+              <button onclick="openEditModal('${item.id}')" class="retro-btn-sm py-1.5 text-[11px] bg-surface-alt">Edit</button>
+              <button onclick="deleteItem('${item.id}')" class="retro-btn-sm py-1.5 text-[11px] bg-surface-alt text-red-500">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setGalleryCategory(cat) {
+      state.galleryCategory = cat;
+      renderGallery();
+    }
+
+    function wearItem(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      pushHistory();
+      if (item.category === 'dresses') state.outfitMode = 'dress';
+      else if (item.category === 'tops' || item.category === 'bottoms') state.outfitMode = 'separates';
+      else if (item.category === 'outerwear') state.showOuterwear = true;
+      state.activeIds[item.category] = item.id;
+      state.locked[item.category] = true;
+      switchTab('studio');
+      showToast(`Wearing & locked: ${item.name}`);
+    }
+
+    // =====================================================================
+    // STUDIO ACTIONS: CYCLE, SHUFFLE, WORN TODAY
+    // =====================================================================
+    function cycleItem(cat, delta) {
+      const catItems = getFilteredItems(cat);
+      if (catItems.length < 2) return;
+      pushHistory();
+      let idx = catItems.findIndex(i => i.id === state.activeIds[cat]);
+      if (idx === -1) idx = 0;
+      const nextIdx = (idx + delta + catItems.length) % catItems.length;
+      state.activeIds[cat] = catItems[nextIdx].id;
+      renderCarousel([cat]);
+    }
+
+    function toggleLock(cat) {
+      state.locked[cat] = !state.locked[cat];
+      renderCarousel();
+    }
+
+    function unlockAllCategories() {
+      Object.keys(state.locked).forEach(k => state.locked[k] = false);
+      renderCarousel();
+      showToast('All rows unlocked!');
+    }
+
+    function setOutfitMode(mode) {
+      if (state.outfitMode === mode) return;
+      pushHistory();
+      state.outfitMode = mode;
+      renderAll();
+    }
+
+    function toggleOuterwear() {
+      pushHistory();
+      state.showOuterwear = !state.showOuterwear;
+      renderAll();
+    }
+
+    let shuffleTimer = null;
+    function dressMe() {
+      if (shuffleTimer) return;
+      const shuffleCats = getVisibleCategories().filter(cat => !state.locked[cat] && getFilteredItems(cat).length > 1);
+      if (shuffleCats.length === 0) {
+        showToast('Unlock a row with 2+ matching items to shuffle!');
+        return;
+      }
+      pushHistory();
+      const btn = document.getElementById('dressMeBtn');
+      btn.disabled = true;
+      let ticks = 0;
+      shuffleTimer = setInterval(() => {
+        ticks++;
+        shuffleCats.forEach(cat => {
+          const list = getFilteredItems(cat);
+          const pick = list[Math.floor(Math.random() * list.length)];
+          state.activeIds[cat] = pick.id;
+        });
+        renderCarousel(shuffleCats);
+        if (ticks >= 7) {
+          clearInterval(shuffleTimer);
+          shuffleTimer = null;
+          btn.disabled = false;
+          showToast('New outfit ready for Mina!');
+        }
+      }, 95);
+    }
+
+    function logWornToday() {
+      const today = new Date().toISOString().slice(0, 10);
+      const visibleCats = getVisibleCategories();
+      let logged = 0;
+      visibleCats.forEach(cat => {
+        const list = getFilteredItems(cat);
+        const current = list.find(i => i.id === state.activeIds[cat]) || list[0];
+        if (current) {
+          const target = state.items.find(i => i.id === current.id);
+          if (target) {
+            target.wearCount = (target.wearCount || 0) + 1;
+            target.lastWorn = today;
+            logged++;
+          }
+        }
+      });
+      if (logged > 0) {
+        persistItems();
+        renderAll();
+        showToast(`Logged ${logged} piece${logged === 1 ? '' : 's'} as Worn Today!`);
+      } else {
+        showToast('No visible pieces to log.');
+      }
+    }
+
+    // =====================================================================
+    // SAVED LOOKS
+    // =====================================================================
+    function openSaveLookModal() {
+      document.getElementById('saveLookNameInput').value = '';
+      document.getElementById('saveLookModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('saveLookNameInput').focus(), 50);
+    }
+    function closeSaveLookModal() {
+      document.getElementById('saveLookModal').classList.add('hidden');
+    }
+
+    function confirmSaveLook() {
+      const lookName = document.getElementById('saveLookNameInput').value.trim();
+      const visibleCats = getVisibleCategories();
+      const pieces = {};
+      let count = 0;
+      visibleCats.forEach(cat => {
+        const list = getFilteredItems(cat);
+        const found = list.find(i => i.id === state.activeIds[cat]) || list[0];
+        if (found) {
+          pieces[cat] = { id: found.id, name: found.name, src: found.src };
+          count++;
+        }
+      });
+      if (count === 0) {
+        closeSaveLookModal();
+        showToast('No visible items to save!');
+        return;
+      }
+      state.savedLooks.unshift({
+        id: 'look-' + Date.now(),
+        name: lookName || `Mina's Look #${state.savedLooks.length + 1}`,
+        createdAt: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+        mode: state.outfitMode,
+        showOuterwear: state.showOuterwear,
+        pieces
+      });
+      persistSavedLooks();
+      closeSaveLookModal();
+      renderAll();
+      showToast('Outfit saved to lookbook!');
+    }
+
+    function renderSavedLooks() {
+      const grid = document.getElementById('savedLooksGrid');
+      if (state.savedLooks.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 border-2 border-dashed border-[var(--border)] rounded-xl">
+          <p class="font-bold text-muted">No saved looks yet.</p>
+          <p class="text-xs text-muted mt-1">Click "Save Look" in Outfit Studio to snapshot your favorite combos.</p>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = state.savedLooks.map(look => `
+        <div class="retro-box-sm p-3 bg-surface-alt flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-extrabold text-sm truncate">${escapeHtml(look.name)}</span>
+              <span class="text-[10px] font-mono-retro text-muted shrink-0">${look.createdAt}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${Object.entries(look.pieces).map(([cat, piece]) => `
+                <div class="transparency-stage rounded-lg border border-[var(--border)] p-1.5 flex flex-col items-center">
+                  <img src="${piece.src}" alt="${escapeHtml(piece.name)}" class="w-12 h-12 object-contain" />
+                  <span class="text-[9px] font-mono-retro font-bold uppercase text-muted mt-0.5 truncate w-full text-center">${cat}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-[var(--border)]/30">
+            <button onclick="loadSavedLook('${look.id}')" class="retro-btn-sm flex-1 py-1.5 text-xs bg-accent-yellow">Load in Studio</button>
+            <button onclick="deleteSavedLook('${look.id}')" class="retro-btn-sm px-3 py-1.5 text-xs bg-surface-alt text-red-500">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadSavedLook(lookId) {
+      const look = state.savedLooks.find(l => l.id === lookId);
+      if (!look) return;
+      pushHistory();
+      state.outfitMode = look.mode || 'separates';
+      state.showOuterwear = look.showOuterwear !== false;
+      Object.entries(look.pieces).forEach(([cat, p]) => { state.activeIds[cat] = p.id; });
+      switchTab('studio');
+      showToast(`Loaded "${look.name}"`);
+    }
+
+    function deleteSavedLook(lookId) {
+      state.savedLooks = state.savedLooks.filter(l => l.id !== lookId);
+      persistSavedLooks();
+      renderAll();
+      showToast('Look removed.');
+    }
+
+    // =====================================================================
+    // STATS & BACKUP
+    // =====================================================================
+    function renderStats() {
+      const total = state.items.length;
+      const totalWears = state.items.reduce((sum, i) => sum + (i.wearCount || 0), 0);
+      const pricedItems = state.items.filter(i => i.price !== null && i.price > 0);
+      const totalValue = pricedItems.reduce((sum, i) => sum + i.price, 0);
+      const pricedWears = pricedItems.reduce((sum, i) => sum + (i.wearCount || 0), 0);
+      const avgCpw = pricedWears > 0 ? totalValue / pricedWears : 0;
+      const unwornCount = state.items.filter(i => (i.wearCount || 0) === 0).length;
+
+      const kpis = [
+        { label: 'Total Pieces',   value: total,                     accent: 'var(--accent-yellow)' },
+        { label: 'Total Wears',    value: totalWears,                accent: 'var(--accent-sky)' },
+        { label: 'Wardrobe Value', value: `£${totalValue.toFixed(0)}`, accent: 'var(--accent-mint)' },
+        { label: 'Avg Cost/Wear',  value: avgCpw ? `£${avgCpw.toFixed(2)}` : '—', accent: 'var(--accent-lavender)' },
+        { label: 'Unworn Items',   value: unwornCount,               accent: 'var(--accent-pink)' }
+      ];
+
+      document.getElementById('statsKpiGrid').innerHTML = kpis.map(k => `
+        <div class="retro-box-sm p-3.5 text-center" style="border-top: 6px solid ${k.accent}">
+          <p class="text-[10px] font-mono-retro font-bold uppercase text-muted">${k.label}</p>
+          <p class="text-2xl font-extrabold mt-1">${k.value}</p>
+        </div>
+      `).join('');
+
+      // Category Bar Chart
+      const maxCat = Math.max(1, ...Object.keys(CATEGORY_META).map(cat => state.items.filter(i => i.category === cat).length));
+      document.getElementById('categoryChart').innerHTML = Object.entries(CATEGORY_META).map(([cat, meta]) => {
+        const count = state.items.filter(i => i.category === cat).length;
+        const pct = (count / maxCat) * 100;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold">
+              <span>${meta.label}</span>
+              <span class="font-mono-retro">${count}</span>
+            </div>
+            <div class="h-4 w-full rounded-md border-2 border-[var(--border)] bg-surface-alt overflow-hidden">
+              <div class="h-full transition-all duration-300" style="width:${pct}%; background-color:${meta.accentVar};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Colour Bar Chart
+      const colourCounts = {};
+      state.items.forEach(i => { colourCounts[i.colour] = (colourCounts[i.colour] || 0) + 1; });
+      const sortedColours = Object.entries(colourCounts).sort((a, b) => b[1] - a[1]);
+      const maxCol = sortedColours.length ? sortedColours[0][1] : 1;
+      document.getElementById('colourChart').innerHTML = sortedColours.length ? sortedColours.map(([name, count]) => {
+        const pct = (count / maxCol) * 100;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="inline-flex items-center gap-1.5"><span class="swatch-dot" style="${swatchStyle(name)}"></span>${escapeHtml(name)}</span>
+              <span class="font-mono-retro">${count}</span>
+            </div>
+            <div class="h-4 w-full rounded-md border-2 border-[var(--border)] bg-surface-alt overflow-hidden">
+              <div class="h-full transition-all duration-300" style="width:${pct}%; ${swatchStyle(name)};"></div>
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="text-xs text-muted">No items yet.</p>`;
+
+      // Most Worn
+      const mostWorn = [...state.items].sort((a, b) => b.wearCount - a.wearCount).slice(0, 5);
+      document.getElementById('mostWornList').innerHTML = mostWorn.length ? mostWorn.map(renderStatItemRow).join('') : `<p class="text-xs text-muted">No wear data yet.</p>`;
+
+      // Underused / Unworn
+      const underused = [...state.items].sort((a, b) => a.wearCount - b.wearCount).slice(0, 5);
+      document.getElementById('underusedList').innerHTML = underused.length ? underused.map(renderStatItemRow).join('') : `<p class="text-xs text-muted">No items yet.</p>`;
+    }
+
+    function renderStatItemRow(item) {
+      return `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-lg border border-[var(--border)]/40 bg-surface-alt">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="transparency-stage w-10 h-10 rounded-md border border-[var(--border)] flex items-center justify-center p-1 shrink-0">
+              <img src="${item.src}" alt="${escapeHtml(item.name)}" class="max-w-full max-h-full object-contain" />
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold text-xs sm:text-sm truncate">${escapeHtml(item.name)}</p>
+              <p class="text-[10px] font-mono-retro text-muted">Worn ${item.wearCount}× ${item.price ? `• £${item.price.toFixed(0)}` : ''}</p>
+            </div>
+          </div>
+          <button onclick="wearItem('${item.id}')" class="retro-btn-sm px-2.5 py-1 text-[11px] bg-accent-yellow shrink-0">Wear</button>
+        </div>
+      `;
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        app: "Mina's Closet v3.0",
+        exportedAt: new Date().toISOString(),
+        items: state.items,
+        savedLooks: state.savedLooks
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `minas-closet-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.items)) throw new Error('Invalid format');
+          state.items = parsed.items.map(normalizeItem);
+          state.savedLooks = Array.isArray(parsed.savedLooks) ? parsed.savedLooks : [];
+          persistItems();
+          persistSavedLooks();
+          renderAll();
+          showToast(`Restored ${state.items.length} items!`);
+        } catch (err) {
+          showToast('Could not read backup JSON.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =====================================================================
+    // UPLOAD & MULTI-SELECT CHIPS
+    // =====================================================================
+    function renderUploadColourSwatches() {
+      document.getElementById('uploadColourSelect').value = state.uploadColour;
+      document.getElementById('uploadColourSwatches').innerHTML = COLOUR_PALETTE.map(c =>
+        `<button type="button" onclick="selectUploadColour('${c.name}')" class="swatch-btn ${state.uploadColour === c.name ? 'active' : ''}">
+          <span class="swatch-dot" style="${swatchStyle(c.name)}"></span>${c.name}
+        </button>`
+      ).join('');
+    }
+
+    function selectUploadColour(name) {
+      state.uploadColour = name;
+      renderUploadColourSwatches();
+    }
+
+    function syncUploadColourFromSelect() {
+      state.uploadColour = document.getElementById('uploadColourSelect').value;
+      renderUploadColourSwatches();
+    }
+
+    function renderUploadChips() {
+      document.getElementById('uploadSeasonChips').innerHTML = ALL_SEASONS.map(s =>
+        `<button type="button" onclick="toggleChip('uploadSeasons','${s}')" class="chip-btn ${state.uploadSeasons.includes(s) ? 'active' : ''}">${s}</button>`
+      ).join('');
+      document.getElementById('uploadOccasionChips').innerHTML = ALL_OCCASIONS.map(o =>
+        `<button type="button" onclick="toggleChip('uploadOccasions','${o}')" class="chip-btn ${state.uploadOccasions.includes(o) ? 'active' : ''}">${o}</button>`
+      ).join('');
+    }
+
+    function renderEditChips() {
+      document.getElementById('editSeasonChips').innerHTML = ALL_SEASONS.map(s =>
+        `<button type="button" onclick="toggleChip('editSeasons','${s}')" class="chip-btn ${state.editSeasons.includes(s) ? 'active' : ''}">${s}</button>`
+      ).join('');
+      document.getElementById('editOccasionChips').innerHTML = ALL_OCCASIONS.map(o =>
+        `<button type="button" onclick="toggleChip('editOccasions','${o}')" class="chip-btn ${state.editOccasions.includes(o) ? 'active' : ''}">${o}</button>`
+      ).join('');
+    }
+
+    function toggleChip(targetArr, value) {
+      const idx = state[targetArr].indexOf(value);
+      if (idx >= 0) state[targetArr].splice(idx, 1);
+      else state[targetArr].push(value);
+      if (targetArr.startsWith('upload')) renderUploadChips();
+      else renderEditChips();
+    }
+
+    function setupDragAndDrop() {
+      const dz = document.getElementById('dropZone');
+      ['dragenter', 'dragover'].forEach(evt => dz.addEventListener(evt, e => {
+        e.preventDefault(); e.stopPropagation(); dz.classList.add('drop-zone-active');
+      }));
+      ['dragleave', 'drop'].forEach(evt => dz.addEventListener(evt, e => {
+        e.preventDefault(); e.stopPropagation(); dz.classList.remove('drop-zone-active');
+      }));
+      dz.addEventListener('drop', e => {
+        const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+        if (files.length) setPendingFiles(files);
+      });
+    }
+
+    function handleFileSelect(event) {
+      const files = Array.from(event.target.files).filter(f => f.type.startsWith('image/'));
+      if (files.length) setPendingFiles(files);
+    }
+
+    function setPendingFiles(files) {
+      state.pendingFiles = files;
+      const badge = document.getElementById('selectedFilesBadge');
+      badge.textContent = `${files.length} file${files.length === 1 ? '' : 's'} ready`;
+      badge.classList.remove('hidden');
+
+      const previewGrid = document.getElementById('uploadPreviewGrid');
+      previewGrid.classList.remove('hidden');
+      previewGrid.innerHTML = '';
+      files.slice(0, 8).forEach(file => {
+        const r = new FileReader();
+        r.onload = e => {
+          const box = document.createElement('div');
+          box.className = 'transparency-stage h-20 rounded-lg border-2 border-[var(--border)] flex items-center justify-center p-1';
+          box.innerHTML = `<img src="${e.target.result}" class="max-w-full max-h-full object-contain" />`;
+          previewGrid.appendChild(box);
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    function saveUploadedItems() {
+      if (state.pendingFiles.length === 0) {
+        showToast('Drop or select at least one image first!');
+        return;
+      }
+      const category = document.getElementById('uploadCategory').value;
+      const material = document.getElementById('uploadMaterial').value;
+      const colour = state.uploadColour || 'Black';
+      const customName = document.getElementById('uploadName').value.trim();
+      const rawPrice = parseFloat(document.getElementById('uploadPrice').value);
+      const price = !isNaN(rawPrice) && rawPrice >= 0 ? rawPrice : null;
+      const tags = document.getElementById('uploadTags').value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+      const seasons = state.uploadSeasons.length ? [...state.uploadSeasons] : ['All-Season'];
+      const occasions = state.uploadOccasions.length ? [...state.uploadOccasions] : ['Casual'];
+
+      let loaded = 0;
+      const total = state.pendingFiles.length;
+      state.pendingFiles.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
+          const item = {
+            id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+            category, colour, material, seasons, occasions, price, wearCount: 0, lastWorn: null, tags, isDemo: false,
+            name: customName ? (total > 1 ? `${customName} ${idx + 1}` : customName) : cleanName,
+            src: e.target.result
+          };
+          state.items.unshift(item);
+          state.activeIds[category] = item.id;
+          loaded++;
+          if (loaded === total) {
+            persistItems();
+            state.pendingFiles = [];
+            document.getElementById('fileInput').value = '';
+            document.getElementById('uploadName').value = '';
+            document.getElementById('uploadPrice').value = '';
+            document.getElementById('uploadTags').value = '';
+            document.getElementById('selectedFilesBadge').classList.add('hidden');
+            document.getElementById('uploadPreviewGrid').classList.add('hidden');
+            renderAll();
+            showToast(`Added ${total} item${total === 1 ? '' : 's'} to ${CATEGORY_META[category].label}!`);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =====================================================================
+    // EDIT / DELETE / DEMO MANAGEMENT
+    // =====================================================================
+    function openEditModal(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('editItemPreview').src = item.src;
+      document.getElementById('editItemName').value = item.name;
+      document.getElementById('editItemCategory').value = item.category;
+      document.getElementById('editItemMaterial').value = item.material;
+      document.getElementById('editItemColour').value = item.colour;
+      document.getElementById('editItemPrice').value = item.price !== null ? item.price : '';
+      document.getElementById('editItemWearCount').value = item.wearCount || 0;
+      document.getElementById('editItemTags').value = (item.tags || []).join(', ');
+      state.editSeasons = [...item.seasons];
+      state.editOccasions = [...item.occasions];
+      renderEditChips();
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    function commitEditItem() {
+      const id = document.getElementById('editItemId').value;
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      item.name = document.getElementById('editItemName').value.trim() || item.name;
+      item.category = document.getElementById('editItemCategory').value;
+      item.material = document.getElementById('editItemMaterial').value;
+      item.colour = document.getElementById('editItemColour').value;
+      const rawPrice = parseFloat(document.getElementById('editItemPrice').value);
+      item.price = !isNaN(rawPrice) && rawPrice >= 0 ? rawPrice : null;
+      const rawWears = parseInt(document.getElementById('editItemWearCount').value, 10);
+      item.wearCount = !isNaN(rawWears) && rawWears >= 0 ? rawWears : 0;
+      item.seasons = state.editSeasons.length ? [...state.editSeasons] : ['All-Season'];
+      item.occasions = state.editOccasions.length ? [...state.editOccasions] : ['Casual'];
+      item.tags = document.getElementById('editItemTags').value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+      persistItems();
+      closeEditModal();
+      renderAll();
+      showToast(`Updated "${item.name}"`);
+    }
+
+    function deleteItem(id) {
+      state.items = state.items.filter(i => i.id !== id);
+      persistItems();
+      renderAll();
+      showToast('Item deleted.');
+    }
+
+    function clearDemoItems() {
+      state.items = state.items.filter(i => !i.isDemo);
+      persistItems();
+      renderAll();
+      showToast('Demo items cleared!');
+    }
+
+    function restoreDemoItems() {
+      const nonDemo = state.items.filter(i => !i.isDemo);
+      state.items = [...nonDemo, ...DEMO_ITEMS];
+      persistItems();
+      renderAll();
+      showToast('Demo items restored!');
+    }
+
+    function goToAddWithCategory(cat) {
+      document.getElementById('uploadCategory').value = cat;
+      switchTab('add');
+    }
+
+    // =====================================================================
+    // TAB SWITCHING & UTILITIES
+    // =====================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const panels = { studio: 'panelStudio', all: 'panelAll', add: 'panelAdd', saved: 'panelSaved', stats: 'panelStats' };
+      const btns   = { studio: 'tabStudio',   all: 'tabAll',   add: 'tabAdd',   saved: 'tabSaved',   stats: 'tabStats' };
+
+      Object.keys(panels).forEach(key => {
+        document.getElementById(panels[key]).classList.toggle('hidden', key !== tab);
+        const b = document.getElementById(btns[key]);
+        if (key === tab) b.className = 'retro-btn-sm px-3 py-2 text-xs sm:text-sm bg-accent-yellow';
+        else if (key === 'add') b.className = 'retro-btn-sm px-3 py-2 text-xs sm:text-sm bg-accent-pink flex items-center gap-1';
+        else b.className = 'retro-btn-sm px-3 py-2 text-xs sm:text-sm bg-surface-alt';
+      });
+
+      document.getElementById('sharedFilterBar').classList.toggle('hidden', tab !== 'studio' && tab !== 'all');
+      renderAll();
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-animate retro-box-sm px-4 py-2.5 text-xs sm:text-sm font-bold';
+      el.style.backgroundColor = 'var(--surface-header)';
+      el.style.color = 'var(--text-header)';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
